@@ -1,0 +1,273 @@
+{% extends 'layout.html' %}
+{% block title %}Global Economic Rankings – EconScope{% endblock %}
+{% block styles %}
+<style>
+.page-hero {
+  background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(139,92,246,.12) 0%, transparent 60%);
+  border-bottom: 1px solid var(--es-border);
+  padding: 3rem 0 2rem;
+}
+.page-hero h1 { font-size: 2rem; font-weight: 800; color: var(--es-txt); margin-bottom: .5rem; }
+.page-hero p { color: var(--es-muted); font-size: 1rem; max-width: 560px; }
+
+/* Form card */
+.form-card {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 16px;
+  padding: 1.75rem 2rem;
+}
+.form-label-es {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--es-muted);
+  margin-bottom: .5rem;
+  display: block;
+}
+.form-select-es, .form-input-es {
+  width: 100%;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--es-border);
+  border-radius: 10px;
+  color: var(--es-txt);
+  padding: .7rem 1rem;
+  font-size: .9rem;
+  transition: border-color .2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.form-select-es { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238b5cf6' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 12px; padding-right: 2.5rem; }
+.form-select-es:focus, .form-input-es:focus {
+  outline: none;
+  border-color: rgba(139,92,246,.6);
+  background: rgba(139,92,246,.05);
+}
+.form-select-es option { background: #12122a; color: #e2e8f0; }
+.btn-run {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: .8rem 2.5rem;
+  font-weight: 700;
+  font-size: .95rem;
+  cursor: pointer;
+  transition: all .2s;
+  box-shadow: 0 4px 16px rgba(124,58,237,.35);
+}
+.btn-run:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,58,237,.5); }
+
+/* Indicator groups in select */
+optgroup { color: #8b5cf6; font-style: normal; font-weight: 700; background: #0d0d1a; }
+
+/* Quick picks */
+.quick-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .35rem .85rem;
+  border-radius: 999px;
+  border: 1px solid var(--es-border);
+  background: rgba(255,255,255,.03);
+  color: var(--es-muted);
+  font-size: .78rem;
+  cursor: pointer;
+  transition: all .2s;
+  text-decoration: none;
+}
+.quick-pill:hover, .quick-pill.active { border-color: rgba(139,92,246,.5); background: rgba(139,92,246,.1); color: var(--es-purl); }
+
+/* Info cards */
+.info-card {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+}
+.info-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(139,92,246,.12); display: flex; align-items: center; justify-content: center; font-size: 1rem; color: var(--es-purl); flex-shrink: 0; }
+.info-card h5 { font-size: .88rem; font-weight: 700; color: var(--es-txt); margin-bottom: .25rem; }
+.info-card p { font-size: .78rem; color: var(--es-muted); margin: 0; line-height: 1.5; }
+</style>
+{% endblock %}
+
+{% block main %}
+<!-- Page Hero -->
+<div class="page-hero">
+  <div class="container">
+    <div class="d-flex align-items-start gap-3">
+      <div style="width:52px;height:52px;border-radius:14px;background:rgba(139,92,246,.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--es-purl);flex-shrink:0">
+        <i class="fa-solid fa-trophy"></i>
+      </div>
+      <div>
+        <h1>Global Economic Rankings</h1>
+        <p>Rank 190+ countries by any economic indicator. See who leads, who lags, and the full distribution — powered by live World Bank data.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-top:2.5rem;padding-bottom:3rem">
+  <div class="row g-4">
+    <!-- FORM -->
+    <div class="col-lg-5">
+      <div class="form-card">
+        <h2 style="font-size:1rem;font-weight:700;color:var(--es-txt);margin-bottom:1.5rem">
+          <i class="fa-solid fa-sliders me-2" style="color:var(--es-pur)"></i>Configure Ranking
+        </h2>
+
+        <!-- Quick picks -->
+        <div class="mb-3">
+          <span class="form-label-es" style="margin-bottom:.6rem">Quick picks</span>
+          <div class="d-flex flex-wrap gap-2" id="quick-picks">
+            <span class="quick-pill" data-ind="gdp"><i class="fa-solid fa-dollar-sign fa-xs"></i> GDP</span>
+            <span class="quick-pill" data-ind="gdp_per_capita"><i class="fa-solid fa-user fa-xs"></i> GDP per Capita</span>
+            <span class="quick-pill" data-ind="gdp_growth"><i class="fa-solid fa-arrow-trend-up fa-xs"></i> Growth</span>
+            <span class="quick-pill" data-ind="inflation"><i class="fa-solid fa-fire fa-xs"></i> Inflation</span>
+            <span class="quick-pill" data-ind="unemployment"><i class="fa-solid fa-briefcase fa-xs"></i> Unemployment</span>
+            <span class="quick-pill" data-ind="debt_to_gdp"><i class="fa-solid fa-scale-balanced fa-xs"></i> Debt/GDP</span>
+          </div>
+        </div>
+
+        <form id="rankings_form">
+          <div class="mb-3">
+            <label class="form-label-es" for="indicator">Economic Indicator</label>
+            <select id="indicator" name="indicator" class="form-select-es" required>
+              <option value="" disabled selected>Select indicator…</option>
+              <optgroup label="Output &amp; Growth">
+                {% for ind in valid_indicators | sort %}
+                  {% if ind in ['gdp','gdp_per_capita','gdp_growth','gni_per_capita','gross_savings','gross_capital_formation'] %}
+                    <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                  {% endif %}
+                {% endfor %}
+              </optgroup>
+              <optgroup label="Prices &amp; Labour">
+                {% for ind in valid_indicators | sort %}
+                  {% if ind in ['inflation','unemployment','youth_unemployment','interest_rate','minimum_wage'] %}
+                    <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                  {% endif %}
+                {% endfor %}
+              </optgroup>
+              <optgroup label="Fiscal">
+                {% for ind in valid_indicators | sort %}
+                  {% if ind in ['debt_to_gdp','government_expenditure_gdp','tax_revenue','government_effectiveness'] %}
+                    <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                  {% endif %}
+                {% endfor %}
+              </optgroup>
+              <optgroup label="Trade &amp; Finance">
+                {% for ind in valid_indicators | sort %}
+                  {% if ind in ['exports_gdp','imports_gdp','trade_gdp','current_account_balance_gdp','foreign_direct_investment'] %}
+                    <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                  {% endif %}
+                {% endfor %}
+              </optgroup>
+              <optgroup label="Demographics &amp; Social">
+                {% for ind in valid_indicators | sort %}
+                  {% if ind in ['Total_population','life_expectancy','health_expenditure_gdp','education_expenditure'] %}
+                    <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                  {% endif %}
+                {% endfor %}
+              </optgroup>
+              <optgroup label="All Indicators">
+                {% for ind in valid_indicators | sort %}
+                  <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                {% endfor %}
+              </optgroup>
+            </select>
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label-es" for="year">Year</label>
+            <input type="number" id="year" name="year" class="form-input-es"
+                   value="{{ current_year }}" min="2000" max="{{ current_year }}" required>
+            <div style="font-size:.72rem;color:var(--es-muted);margin-top:.4rem">Data availability varies by indicator. Try the most recent year first.</div>
+          </div>
+
+          <button type="submit" class="btn-run w-100">
+            <i class="fa-solid fa-ranking-star me-2"></i>Generate Rankings
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- INFO CARDS -->
+    <div class="col-lg-7">
+      <div class="d-flex flex-column gap-3">
+        <div class="info-card">
+          <div class="info-icon"><i class="fa-solid fa-globe"></i></div>
+          <div>
+            <h5>190+ Countries</h5>
+            <p>Complete global coverage — every World Bank member state with available data for the selected indicator and year.</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon"><i class="fa-solid fa-chart-bar"></i></div>
+          <div>
+            <h5>Visual Bar Chart</h5>
+            <p>Interactive Plotly charts show the full distribution at a glance. Hover for exact values; zoom into any region of the ranking.</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon"><i class="fa-solid fa-database"></i></div>
+          <div>
+            <h5>World Bank Data</h5>
+            <p>All data sourced directly from the World Bank Open Data API — the gold standard for cross-country economic comparisons.</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon"><i class="fa-solid fa-flag"></i></div>
+          <div>
+            <h5>Country Profiles</h5>
+            <p>Click any country in the results to open its full economic profile — 20-year history, IMF forecasts, health score, and more.</p>
+          </div>
+        </div>
+
+        <!-- Recent popular searches (static) -->
+        <div style="background:var(--es-card);border:1px solid var(--es-border);border-radius:14px;padding:1.25rem 1.5rem">
+          <div style="font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--es-muted);margin-bottom:.85rem">Popular Rankings</div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="/rankings/gdp/2023" class="quick-pill">GDP 2023</a>
+            <a href="/rankings/gdp-per-capita/2023" class="quick-pill">GDP per Capita 2023</a>
+            <a href="/rankings/inflation/2023" class="quick-pill">Inflation 2023</a>
+            <a href="/rankings/unemployment/2023" class="quick-pill">Unemployment 2023</a>
+            <a href="/rankings/debt-to-gdp/2023" class="quick-pill">Debt/GDP 2023</a>
+            <a href="/rankings/life-expectancy/2022" class="quick-pill">Life Expectancy 2022</a>
+            <a href="/rankings/foreign-direct-investment/2022" class="quick-pill">FDI 2022</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Quick pick pills
+document.querySelectorAll('.quick-pill[data-ind]').forEach(pill => {
+  pill.addEventListener('click', () => {
+    document.querySelectorAll('.quick-pill[data-ind]').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    const sel = document.getElementById('indicator');
+    for (const opt of sel.options) {
+      if (opt.value === pill.dataset.ind) { opt.selected = true; break; }
+    }
+  });
+});
+
+// Form submit
+document.getElementById('rankings_form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const ind = document.getElementById('indicator').value;
+  const year = document.getElementById('year').value;
+  if (!ind) { alert('Please select an indicator'); return; }
+  const slug = ind.toLowerCase().replace(/_/g, '-').replace(/[^a-z0-9-]/g, '');
+  window.location.href = `/rankings/${slug}/${year}`;
+});
+</script>
+{% endblock %}

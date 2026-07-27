@@ -1,0 +1,460 @@
+{% extends 'layout.html' %}
+{% block title %}Policy Simulator – EconScope{% endblock %}
+{% block styles %}
+<style>
+.page-hero {
+  background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(139,92,246,.12) 0%, transparent 60%);
+  border-bottom: 1px solid var(--es-border);
+  padding: 2.5rem 0 2rem;
+}
+.page-hero h1 { font-size: 1.75rem; font-weight: 800; color: var(--es-txt); margin-bottom: .35rem; }
+
+.sim-card {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.sim-card-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--es-border);
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.sim-card-header h2 { font-size: .95rem; font-weight: 700; color: var(--es-txt); margin: 0; }
+.sim-card-body { padding: 1.5rem; }
+
+/* Custom select */
+.form-label-es { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--es-muted); margin-bottom: .45rem; display: block; }
+.form-select-es {
+  width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--es-border);
+  border-radius: 10px; color: var(--es-txt); padding: .65rem 1rem; font-size: .88rem;
+  appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238b5cf6' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 1rem center; background-size: 12px; padding-right: 2.5rem;
+  transition: border-color .2s;
+}
+.form-select-es:focus { outline: none; border-color: rgba(139,92,246,.6); background-color: rgba(139,92,246,.05); }
+.form-select-es option { background: #12122a; }
+
+/* Sliders */
+.slider-group { margin-bottom: 1.5rem; }
+.slider-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+.slider-label { font-size: .82rem; color: var(--es-muted); font-weight: 500; }
+.slider-val-box {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+}
+.slider-current { font-size: .82rem; font-weight: 700; color: var(--es-txt); }
+.slider-delta { font-size: .72rem; font-weight: 600; padding: .15rem .45rem; border-radius: 5px; }
+.delta-up { background: rgba(52,211,153,.12); color: #34d399; }
+.delta-down { background: rgba(239,68,68,.1); color: #ef4444; }
+.delta-none { background: rgba(100,116,139,.1); color: #64748b; }
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #7c3aed var(--pct, 50%), rgba(255,255,255,.08) var(--pct, 50%));
+  outline: none;
+}
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: #a78bfa;
+  border: 3px solid var(--es-card);
+  box-shadow: 0 0 0 2px rgba(139,92,246,.4);
+  cursor: pointer;
+  transition: box-shadow .2s;
+}
+input[type=range]::-webkit-slider-thumb:hover { box-shadow: 0 0 0 4px rgba(139,92,246,.25); }
+.baseline-line { font-size: .72rem; color: var(--es-muted); margin-top: .3rem; display: flex; align-items: center; gap: .4rem; }
+.baseline-mark { width: 8px; height: 8px; border-radius: 50%; background: rgba(139,92,246,.4); display: inline-block; }
+
+/* Buttons */
+.btn-load {
+  background: rgba(139,92,246,.15);
+  border: 1px solid rgba(139,92,246,.3);
+  color: var(--es-purl);
+  border-radius: 10px;
+  padding: .65rem 1.5rem;
+  font-weight: 700;
+  font-size: .88rem;
+  cursor: pointer;
+  transition: all .2s;
+  width: 100%;
+}
+.btn-load:hover { background: rgba(139,92,246,.25); }
+.btn-simulate {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #fff; border: none; border-radius: 10px;
+  padding: .75rem 2rem; font-weight: 700; font-size: .95rem;
+  cursor: pointer; transition: all .2s;
+  box-shadow: 0 4px 16px rgba(124,58,237,.35); width: 100%;
+}
+.btn-simulate:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,58,237,.5); }
+.btn-reset { background: transparent; border: 1px solid var(--es-border); color: var(--es-muted); border-radius: 10px; padding: .65rem 1.25rem; font-size: .85rem; cursor: pointer; transition: all .2s; }
+.btn-reset:hover { border-color: rgba(139,92,246,.4); color: var(--es-purl); }
+
+/* Result cards */
+.result-metric {
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--es-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  text-align: center;
+  transition: border-color .3s;
+}
+.result-metric.updated { border-color: rgba(139,92,246,.5); animation: glow .4s ease; }
+@keyframes glow { 0%,100% { box-shadow: none; } 50% { box-shadow: 0 0 20px rgba(139,92,246,.2); } }
+.result-label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--es-muted); margin-bottom: .5rem; }
+.result-val { font-size: 2.2rem; font-weight: 800; color: var(--es-txt); line-height: 1; }
+.result-change { font-size: .78rem; margin-top: .35rem; font-weight: 600; }
+.change-pos { color: #34d399; }
+.change-neg { color: #ef4444; }
+.change-neu { color: #64748b; }
+
+/* Model info */
+.model-info-card { background: rgba(255,255,255,.02); border: 1px solid var(--es-border); border-radius: 10px; padding: .9rem 1rem; }
+.model-info-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--es-muted); margin-bottom: .35rem; }
+.model-r2 { font-size: 1.25rem; font-weight: 800; color: var(--es-purl); }
+
+/* Disclaimer */
+.disclaimer {
+  background: rgba(245,158,11,.06);
+  border: 1px solid rgba(245,158,11,.2);
+  border-radius: 10px;
+  padding: .85rem 1.1rem;
+  font-size: .78rem;
+  color: #b45309;
+  margin-bottom: 1.5rem;
+}
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="page-hero">
+  <div class="container">
+    <div class="d-flex align-items-start gap-3">
+      <div style="width:52px;height:52px;border-radius:14px;background:rgba(139,92,246,.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--es-purl);flex-shrink:0">
+        <i class="fa-solid fa-sliders"></i>
+      </div>
+      <div>
+        <h1>Economic Policy Simulator</h1>
+        <p style="color:var(--es-muted);font-size:.95rem;max-width:560px">Adjust government spending, tax rates, and interest rates — see how ML models trained on 50 years of World Bank data predict the macro outcome.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-top:2rem;padding-bottom:3rem">
+  <div id="simulator-alerts" class="mb-3"></div>
+
+  <div class="disclaimer">
+    <i class="fa-solid fa-triangle-exclamation me-1"></i>
+    <strong>Note:</strong> Models are trained on historical World Bank data. Predictions reflect statistical patterns, not causation. Results are educational approximations — treat with appropriate skepticism.
+  </div>
+
+  <div class="row g-4">
+    <!-- LEFT: Controls -->
+    <div class="col-lg-4">
+      <!-- Country -->
+      <div class="sim-card mb-3">
+        <div class="sim-card-header">
+          <i class="fa-solid fa-flag" style="color:var(--es-pur)"></i>
+          <h2>Select Country</h2>
+        </div>
+        <div class="sim-card-body">
+          <label class="form-label-es" for="country">Country</label>
+          <select class="form-select-es" id="country" name="country">
+            <option value="">Choose a country…</option>
+            {% for country_code, country_name in countries %}
+            <option value="{{ country_code }}">{{ country_name }}</option>
+            {% endfor %}
+          </select>
+          <button type="button" id="load-model-btn" class="btn-load mt-3" onclick="loadModel()">
+            <i class="fa-solid fa-brain me-2"></i>Load ML Models
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliders -->
+      <div class="sim-card" id="policy-controls" style="display:none">
+        <div class="sim-card-header">
+          <i class="fa-solid fa-sliders" style="color:var(--es-pur)"></i>
+          <h2>Policy Controls</h2>
+        </div>
+        <div class="sim-card-body">
+          <!-- Gov Expenditure -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label">Government Expenditure (% GDP)</span>
+              <div class="slider-val-box">
+                <span class="slider-current" id="gov_exp_val">—</span>
+                <span class="slider-delta delta-none" id="gov_exp_delta">—</span>
+              </div>
+            </div>
+            <input type="range" id="government_expenditure" class="policy-slider" min="0" max="100" step="0.5" oninput="updateSlider(this,'gov_exp_val','gov_exp_delta',govBaseline)">
+            <div class="baseline-line"><span class="baseline-mark"></span><span>Baseline: <span id="gov_exp_baseline">—</span></span></div>
+          </div>
+
+          <!-- Tax Revenue -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label">Tax Revenue (% GDP)</span>
+              <div class="slider-val-box">
+                <span class="slider-current" id="tax_val">—</span>
+                <span class="slider-delta delta-none" id="tax_delta">—</span>
+              </div>
+            </div>
+            <input type="range" id="tax_revenue" class="policy-slider" min="0" max="50" step="0.5" oninput="updateSlider(this,'tax_val','tax_delta',taxBaseline)">
+            <div class="baseline-line"><span class="baseline-mark"></span><span>Baseline: <span id="tax_baseline">—</span></span></div>
+          </div>
+
+          <!-- Interest Rate -->
+          <div class="slider-group">
+            <div class="slider-header">
+              <span class="slider-label">Interest Rate (%)</span>
+              <div class="slider-val-box">
+                <span class="slider-current" id="rate_val">—</span>
+                <span class="slider-delta delta-none" id="rate_delta">—</span>
+              </div>
+            </div>
+            <input type="range" id="interest_rate" class="policy-slider" min="0" max="20" step="0.25" oninput="updateSlider(this,'rate_val','rate_delta',rateBaseline)">
+            <div class="baseline-line"><span class="baseline-mark"></span><span>Baseline: <span id="rate_baseline">—</span></span></div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="button" id="reset-btn" class="btn-reset" onclick="resetSliders()">
+              <i class="fa-solid fa-rotate-left me-1"></i>Reset
+            </button>
+            <button type="button" id="simulate-btn" class="btn-simulate" onclick="runSimulation()">
+              <i class="fa-solid fa-play me-2"></i>Run Simulation
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="col-lg-8">
+      <div class="sim-card">
+        <div class="sim-card-header">
+          <i class="fa-solid fa-chart-line" style="color:var(--es-pur)"></i>
+          <h2>Predicted Annual Changes</h2>
+        </div>
+        <div class="sim-card-body">
+          <!-- Placeholder -->
+          <div id="results-placeholder" style="text-align:center;padding:3rem;color:var(--es-muted)">
+            <i class="fa-solid fa-sliders" style="font-size:2.5rem;opacity:.3;margin-bottom:1rem;display:block"></i>
+            <p style="font-size:.9rem">Select a country and load its models to begin.</p>
+          </div>
+
+          <!-- Results -->
+          <div id="results-container" style="display:none">
+            <div class="row g-3 mb-4">
+              <div class="col-md-4">
+                <div class="result-metric" id="metric-gdp">
+                  <div class="result-label">GDP Growth</div>
+                  <div class="result-val" id="gdp_growth_result">—</div>
+                  <div class="result-change" id="gdp_growth_change"></div>
+                  <div style="font-size:.7rem;color:var(--es-muted);margin-top:.25rem">Annual rate</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="result-metric" id="metric-unemp">
+                  <div class="result-label">Unemployment</div>
+                  <div class="result-val" id="unemployment_result">—</div>
+                  <div class="result-change" id="unemployment_change"></div>
+                  <div style="font-size:.7rem;color:var(--es-muted);margin-top:.25rem">Year-end rate</div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="result-metric" id="metric-inf">
+                  <div class="result-label">Inflation</div>
+                  <div class="result-val" id="inflation_result">—</div>
+                  <div class="result-change" id="inflation_change"></div>
+                  <div style="font-size:.7rem;color:var(--es-muted);margin-top:.25rem">Annual rate</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scenario chart -->
+            <div style="background:rgba(255,255,255,.02);border:1px solid var(--es-border);border-radius:12px;overflow:hidden;margin-bottom:1rem">
+              <div style="padding:.75rem 1rem;border-bottom:1px solid var(--es-border);font-size:.82rem;font-weight:700;color:var(--es-txt)">Policy Impact Visualization</div>
+              <div id="sim-chart" style="height:200px"></div>
+            </div>
+
+            <!-- Model info -->
+            <div class="row g-3">
+              <div class="col-md-4">
+                <div class="model-info-card">
+                  <div class="model-info-title">GDP Growth Model</div>
+                  <div class="model-r2" id="gdp_r2">R2 —</div>
+                  <div style="font-size:.72rem;color:var(--es-muted);margin-top:.2rem" id="gdp_model_type"></div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="model-info-card">
+                  <div class="model-info-title">Unemployment Model</div>
+                  <div class="model-r2" id="unemp_r2">R2 —</div>
+                  <div style="font-size:.72rem;color:var(--es-muted);margin-top:.2rem" id="unemp_model_type"></div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="model-info-card">
+                  <div class="model-info-title">Inflation Model</div>
+                  <div class="model-r2" id="inf_r2">R2 —</div>
+                  <div style="font-size:.72rem;color:var(--es-muted);margin-top:.2rem" id="inf_model_type"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+let govBaseline = 0, taxBaseline = 0, rateBaseline = 0;
+
+function updateSliderTrack(el) {
+  const pct = ((el.value - el.min) / (el.max - el.min) * 100).toFixed(1) + '%';
+  el.style.setProperty('--pct', pct);
+}
+
+function updateSlider(el, valId, deltaId, baseline) {
+  updateSliderTrack(el);
+  const v = parseFloat(el.value);
+  document.getElementById(valId).textContent = v.toFixed(1) + '%';
+  const diff = v - baseline;
+  const deltaEl = document.getElementById(deltaId);
+  deltaEl.textContent = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%';
+  deltaEl.className = 'slider-delta ' + (Math.abs(diff) < 0.1 ? 'delta-none' : diff > 0 ? 'delta-up' : 'delta-down');
+}
+
+function loadModel() {
+  const country = document.getElementById('country').value;
+  if (!country) { showAlert('Please select a country', 'warning'); return; }
+  const btn = document.getElementById('load-model-btn');
+  btn.textContent = 'Loading...'; btn.disabled = true;
+  fetch(`/api/policy_simulator/models/${country}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { showAlert(data.error, 'danger'); btn.textContent = 'Load ML Models'; btn.disabled = false; return; }
+      govBaseline = data.baseline?.government_expenditure || 20;
+      taxBaseline = data.baseline?.tax_revenue || 15;
+      rateBaseline = data.baseline?.interest_rate || 3;
+      // Set sliders
+      const gs = document.getElementById('government_expenditure');
+      const ts = document.getElementById('tax_revenue');
+      const rs = document.getElementById('interest_rate');
+      gs.value = govBaseline; ts.value = taxBaseline; rs.value = rateBaseline;
+      updateSliderTrack(gs); updateSliderTrack(ts); updateSliderTrack(rs);
+      document.getElementById('gov_exp_val').textContent = govBaseline.toFixed(1)+'%';
+      document.getElementById('tax_val').textContent = taxBaseline.toFixed(1)+'%';
+      document.getElementById('rate_val').textContent = rateBaseline.toFixed(1)+'%';
+      document.getElementById('gov_exp_delta').textContent = '0.0%'; document.getElementById('gov_exp_delta').className='slider-delta delta-none';
+      document.getElementById('tax_delta').textContent = '0.0%'; document.getElementById('tax_delta').className='slider-delta delta-none';
+      document.getElementById('rate_delta').textContent = '0.0%'; document.getElementById('rate_delta').className='slider-delta delta-none';
+      document.getElementById('gov_exp_baseline').textContent = govBaseline.toFixed(1)+'%';
+      document.getElementById('tax_baseline').textContent = taxBaseline.toFixed(1)+'%';
+      document.getElementById('rate_baseline').textContent = rateBaseline.toFixed(1)+'%';
+      document.getElementById('policy-controls').style.display = '';
+      btn.textContent = 'Models Loaded ?'; btn.disabled = false;
+      showAlert('Models loaded for ' + document.getElementById('country').selectedOptions[0].text, 'success');
+    })
+    .catch(() => { showAlert('Failed to load models', 'danger'); btn.textContent = 'Load ML Models'; btn.disabled = false; });
+}
+
+function resetSliders() {
+  const gs = document.getElementById('government_expenditure');
+  const ts = document.getElementById('tax_revenue');
+  const rs = document.getElementById('interest_rate');
+  gs.value = govBaseline; ts.value = taxBaseline; rs.value = rateBaseline;
+  updateSlider(gs,'gov_exp_val','gov_exp_delta',govBaseline);
+  updateSlider(ts,'tax_val','tax_delta',taxBaseline);
+  updateSlider(rs,'rate_val','rate_delta',rateBaseline);
+}
+
+function runSimulation() {
+  const country = document.getElementById('country').value;
+  const btn = document.getElementById('simulate-btn');
+  btn.textContent = 'Running...'; btn.disabled = true;
+  fetch(`/api/policy_simulator/predict/${country}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      country,
+      government_expenditure: parseFloat(document.getElementById('government_expenditure').value),
+      tax_revenue: parseFloat(document.getElementById('tax_revenue').value),
+      interest_rate: parseFloat(document.getElementById('interest_rate').value)
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) { showAlert(data.error, 'danger'); btn.textContent = 'Run Simulation'; btn.disabled = false; return; }
+    document.getElementById('results-placeholder').style.display = 'none';
+    document.getElementById('results-container').style.display = '';
+    function setMetric(valId, changeId, metricId, predicted, baseline, suffix) {
+      document.getElementById(valId).textContent = predicted.toFixed(1) + suffix;
+      const diff = predicted - baseline;
+      const ch = document.getElementById(changeId);
+      ch.textContent = (diff >= 0 ? '+' : '-') + Math.abs(diff).toFixed(2) + suffix + ' vs baseline';
+      ch.className = 'result-change ' + (Math.abs(diff) < 0.05 ? 'change-neu' : diff > 0 ? 'change-pos' : 'change-neg');
+      ['updated'].forEach(cls => { document.getElementById(metricId).classList.add(cls); setTimeout(() => document.getElementById(metricId).classList.remove(cls), 500); });
+    }
+    const res = data.predictions;
+    const base = data.baseline;
+    setMetric('gdp_growth_result','gdp_growth_change','metric-gdp', res.gdp_growth.value, base.gdp_growth.value, '%');
+    setMetric('unemployment_result','unemployment_change','metric-unemp', res.unemployment.value, base.unemployment.value, '%');
+    setMetric('inflation_result','inflation_change','metric-inf', res.inflation.value, base.inflation.value, '%');
+    // Model info
+    if (data.model_info) {
+      const mi = data.model_info;
+      ['gdp','unemp','inf'].forEach((k, i) => {
+        const mkey = ['gdp_growth','unemployment','inflation'][i];
+        if (mi[mkey]) {
+          document.getElementById(k+'_r2').textContent = 'R2 ' + (mi[mkey].r_squared || 0).toFixed(3);
+          document.getElementById(k+'_model_type').textContent = mi[mkey].model_type || '';
+        }
+      });
+    }
+    // Mini bar chart
+    const labels = ['GDP Growth', 'Unemployment', 'Inflation'];
+    const deltas = [res.gdp_growth.value - base.gdp_growth.value, res.unemployment.value - base.unemployment.value, res.inflation.value - base.inflation.value];
+    const barColors = deltas.map(d => d > 0 ? '#34d399' : d < 0 ? '#ef4444' : '#64748b');
+    Plotly.newPlot('sim-chart', [{
+      x: labels, y: deltas, type: 'bar',
+      marker: { color: barColors },
+      text: deltas.map(d => (d >= 0 ? '+' : '') + d.toFixed(2) + '%'),
+      textposition: 'outside',
+      textfont: { color: '#94a3b8', size: 11 },
+      hovertemplate: '<b>%{x}</b><br>Change: %{y:.2f}%<extra></extra>'
+    }], {
+      paper_bgcolor: 'transparent', plot_bgcolor: 'rgba(255,255,255,.02)',
+      font: { color: '#94a3b8', size: 11 },
+      margin: { t: 24, r: 16, b: 40, l: 40 },
+      xaxis: { gridcolor: 'rgba(255,255,255,.05)', color: '#64748b', zeroline: false },
+      yaxis: { gridcolor: 'rgba(255,255,255,.05)', color: '#64748b', ticksuffix: '%', zeroline: true, zerolinecolor: 'rgba(255,255,255,.15)' },
+      title: { text: 'Policy Change Impact vs Baseline', font: { color: '#94a3b8', size: 11 }, y: .97 }
+    }, { responsive: true, displayModeBar: false });
+    btn.textContent = 'Run Simulation'; btn.disabled = false;
+  })
+  .catch(() => { showAlert('Simulation failed', 'danger'); btn.textContent = 'Run Simulation'; btn.disabled = false; });
+}
+
+function showAlert(msg, type) {
+  const colors = { success: '#34d399', danger: '#ef4444', warning: '#f59e0b', info: '#818cf8' };
+  const el = document.getElementById('simulator-alerts');
+  el.innerHTML = `<div style="padding:.75rem 1rem;border-radius:10px;border:1px solid ${colors[type]}22;background:${colors[type]}11;color:${colors[type]};font-size:.84rem;margin-bottom:.75rem">${msg}</div>`;
+  setTimeout(() => el.innerHTML = '', 5000);
+}
+</script>
+{% endblock %}

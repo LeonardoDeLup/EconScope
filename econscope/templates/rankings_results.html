@@ -1,0 +1,493 @@
+{% extends 'layout.html' %}{% block title %}{{ indicator.replace('_', ' ').title()|replace('Gdp','GDP')|replace('Gni','GNI')|replace('Imf','IMF') }} Rankings {{ year }} – EconScope{% endblock %}{% block styles %}<style>
+/* ===== PAGE HERO ===== */
+.page-hero {
+  background: radial-gradient(ellipse 70% 50% at 50% 0%, rgba(139,92,246,.14) 0%, transparent 65%);
+  border-bottom: 1px solid var(--es-border);
+  padding: 2.5rem 0 0;
+}
+.page-hero h1 { font-size: 1.8rem; font-weight: 800; color: var(--es-txt); margin-bottom: .3rem; }
+.page-hero .meta { color: var(--es-muted); font-size: .85rem; }
+
+/* ===== STAT PILLS ROW ===== */
+.stats-strip {
+  display: flex; gap: 0; margin-top: 1.75rem;
+  border-top: 1px solid var(--es-border);
+}
+.stat-strip-pill {
+  flex: 1; padding: 1rem 1.25rem;
+  border-right: 1px solid var(--es-border);
+  min-width: 0;
+}
+.stat-strip-pill:last-child { border-right: none; }
+.stat-strip-pill .ssp-label {
+  font-size: .68rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .08em; color: var(--es-muted); margin-bottom: .2rem;
+}
+.stat-strip-pill .ssp-value {
+  font-size: 1.05rem; font-weight: 800; color: var(--es-txt);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.stat-strip-pill .ssp-sub {
+  font-size: .72rem; color: var(--es-muted); margin-top: .1rem;
+}
+
+/* ===== VIEW TOGGLE ===== */
+.view-toggle {
+  display: inline-flex; gap: 2px;
+  background: rgba(255,255,255,.04);
+  border: 1px solid var(--es-border);
+  border-radius: 10px; padding: 3px;
+}
+.vt-btn {
+  display: flex; align-items: center; gap: .4rem;
+  padding: .4rem .95rem; border-radius: 8px;
+  font-size: .8rem; font-weight: 600; cursor: pointer;
+  border: none; background: transparent;
+  color: var(--es-muted); transition: all .18s;
+}
+.vt-btn.active { background: rgba(139,92,246,.2); color: var(--es-purl); }
+.vt-btn:hover:not(.active) { color: var(--es-txt); }
+
+/* ===== CHART CARD ===== */
+.chart-card {
+  background: var(--es-card); border: 1px solid var(--es-border);
+  border-radius: 16px; overflow: hidden; margin-bottom: 1.5rem;
+}
+.chart-card-header {
+  padding: 1rem 1.5rem; border-bottom: 1px solid var(--es-border);
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .75rem;
+}
+.chart-card-header h2 { font-size: .95rem; font-weight: 700; color: var(--es-txt); margin: 0; }
+
+/* ===== TABLE ===== */
+.results-card {
+  background: var(--es-card); border: 1px solid var(--es-border);
+  border-radius: 16px; overflow: hidden;
+}
+.results-header {
+  padding: 1rem 1.5rem; border-bottom: 1px solid var(--es-border);
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .75rem;
+}
+.results-header h2 { font-size: .95rem; font-weight: 700; color: var(--es-txt); margin: 0; }
+.rank-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+.rank-table thead th {
+  padding: .7rem 1rem; text-align: left;
+  font-size: .7rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--es-muted);
+  border-bottom: 1px solid var(--es-border);
+  background: rgba(255,255,255,.02);
+}
+.rank-table tbody td {
+  padding: .65rem 1rem; border-bottom: 1px solid rgba(255,255,255,.04);
+  color: var(--es-muted);
+}
+.rank-table tbody tr:hover td { background: rgba(139,92,246,.06); cursor: pointer; }
+.rank-table tbody tr:last-child td { border-bottom: none; }
+.rank-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 8px;
+  font-weight: 700; font-size: .78rem;
+}
+.rank-badge.gold   { background: rgba(245,158,11,.15); color: #f59e0b; }
+.rank-badge.silver { background: rgba(100,116,139,.15); color: #94a3b8; }
+.rank-badge.bronze { background: rgba(180,83,9,.15);   color: #d97706; }
+.rank-badge.normal { background: rgba(255,255,255,.05); color: var(--es-muted); }
+.country-link { color: var(--es-txt); text-decoration: none; font-weight: 500; }
+.country-link:hover { color: var(--es-purl); }
+.value-bar { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #7c3aed, #a78bfa); min-width: 2px; }
+.value-text { color: var(--es-txt); font-weight: 600; white-space: nowrap; font-size: .82rem; }
+
+/* ===== PAGINATION BUTTONS ===== */
+.pg-btn {
+  padding: .4rem .9rem; border-radius: 8px; border: 1px solid var(--es-border);
+  background: transparent; color: var(--es-muted); font-size: .79rem;
+  cursor: pointer; transition: all .18s;
+}
+.pg-btn:hover, .pg-btn.active {
+  border-color: rgba(139,92,246,.45); background: rgba(139,92,246,.12); color: var(--es-purl);
+}
+
+/* ===== SIDEBAR ===== */
+.info-box {
+  background: var(--es-card); border: 1px solid var(--es-border);
+  border-radius: 14px; padding: 1.25rem 1.5rem;
+  font-size: .84rem; color: var(--es-muted); line-height: 1.65;
+}
+.info-box strong { color: var(--es-txt); }
+.explore-link {
+  color: var(--es-muted); font-size: .84rem; text-decoration: none;
+  display: flex; align-items: center; gap: .6rem;
+  padding: .5rem .6rem; border-radius: 8px; transition: all .18s;
+}
+.explore-link:hover { background: rgba(139,92,246,.09); color: var(--es-purl); }
+
+/* ===== PODIUM ===== */
+.podium-wrap { display: flex; gap: .75rem; margin-bottom: 1.25rem; }
+.podium-card {
+  flex: 1; background: var(--es-card); border: 1px solid var(--es-border);
+  border-radius: 14px; padding: 1rem 1.1rem; text-align: center;
+  text-decoration: none; color: inherit; transition: all .2s;
+}
+.podium-card:hover { border-color: rgba(139,92,246,.4); transform: translateY(-2px); color: inherit; }
+.podium-medal { font-size: 1.3rem; margin-bottom: .35rem; display: block; }
+.podium-rank { font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--es-muted); }
+.podium-name { font-size: .82rem; font-weight: 700; color: var(--es-txt); margin: .2rem 0; line-height: 1.3; }
+.podium-value { font-size: .78rem; color: var(--es-purl); font-weight: 600; }
+</style>{% endblock %}{% block main %}
+
+<!-- HERO -->
+<div class="page-hero">
+  <div class="container">
+    <nav style="font-size:.8rem;color:var(--es-muted);margin-bottom:.75rem">
+      <a href="{{ url_for('rankings') }}" style="color:var(--es-pur);text-decoration:none">
+        <i class="fa-solid fa-trophy fa-xs me-1"></i>Rankings
+      </a>
+      <span style="margin:0 .5rem">/</span>
+      <span>{{ indicator.replace('_', ' ').title()|replace('Gdp','GDP')|replace('Gni','GNI')|replace('Imf','IMF') }}</span>
+    </nav>
+    <h1>
+      <i class="fa-solid fa-ranking-star me-2" style="color:var(--es-pur)"></i>
+      {{ indicator.replace('_', ' ').title()|replace('Gdp','GDP')|replace('Gni','GNI')|replace('Imf','IMF') }}
+      {% if indicator_unit %}<span style="font-weight:400;font-size:1.1rem;color:var(--es-muted)"> {{ indicator_unit }}</span>{% endif %}
+      — {{ year }}
+    </h1>
+
+    <!-- Stats strip -->
+    <div class="stats-strip">
+      {% if rankings|length > 0 %}
+      <div class="stat-strip-pill">
+        <div class="ssp-label">Top Country</div>
+        <div class="ssp-value">{{ rankings[0].name }}</div>
+        <div class="ssp-sub">{{ rankings[0].value|format_number }} {{ indicator_unit }}</div>
+      </div>
+      {% endif %}
+      <div class="stat-strip-pill">
+        <div class="ssp-label">Countries Ranked</div>
+        <div class="ssp-value">{{ rankings|length }}</div>
+        <div class="ssp-sub">World Bank data</div>
+      </div>
+      <div class="stat-strip-pill">
+        <div class="ssp-label">Data Year</div>
+        <div class="ssp-value">{{ year }}</div>
+        <div class="ssp-sub">Latest available</div>
+      </div>
+      {% if rankings|length >= 2 %}
+      <div class="stat-strip-pill">
+        <div class="ssp-label">Source</div>
+        <div class="ssp-value" style="font-size:.9rem">World Bank</div>
+        <div class="ssp-sub">Open Data API</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="container" style="padding-top:2rem;padding-bottom:3rem">
+
+  <!-- TOP 3 PODIUM -->
+  {% if rankings|length >= 3 %}
+  <div class="podium-wrap">
+    <a href="/country-profile/{{ rankings[0].iso3 }}" class="podium-card" style="border-color:rgba(245,158,11,.3)">
+      <span class="podium-medal" style="color:#f59e0b">1st</span>
+      <div class="podium-rank" style="color:#f59e0b">Gold</div>
+      <div class="podium-name">{{ rankings[0].name }}</div>
+      <div class="podium-value">{{ rankings[0].value|format_number }} {{ indicator_unit }}</div>
+    </a>
+    <a href="/country-profile/{{ rankings[1].iso3 }}" class="podium-card" style="border-color:rgba(100,116,139,.3)">
+      <span class="podium-medal" style="color:#94a3b8">2nd</span>
+      <div class="podium-rank" style="color:#94a3b8">Silver</div>
+      <div class="podium-name">{{ rankings[1].name }}</div>
+      <div class="podium-value">{{ rankings[1].value|format_number }} {{ indicator_unit }}</div>
+    </a>
+    <a href="/country-profile/{{ rankings[2].iso3 }}" class="podium-card" style="border-color:rgba(180,83,9,.3)">
+      <span class="podium-medal" style="color:#d97706">3rd</span>
+      <div class="podium-rank" style="color:#d97706">Bronze</div>
+      <div class="podium-name">{{ rankings[2].name }}</div>
+      <div class="podium-value">{{ rankings[2].value|format_number }} {{ indicator_unit }}</div>
+    </a>
+  </div>
+  {% endif %}
+
+  <div class="row g-4">
+    <!-- LEFT: Charts + Table -->
+    <div class="col-lg-8">
+
+      <!-- Chart card with view toggle -->
+      <div class="chart-card">
+        <div class="chart-card-header">
+          <h2 id="chart-title">
+            <i class="fa-solid fa-chart-bar me-2" style="color:var(--es-pur)"></i>
+            Top 20 — {{ indicator.replace('_', ' ').title()|replace('Gdp','GDP')|replace('Gni','GNI')|replace('Imf','IMF') }}
+          </h2>
+          <div class="view-toggle">
+            <button class="vt-btn active" id="btnBar" onclick="switchView('bar')">
+              <i class="fa-solid fa-chart-bar"></i> Bar Chart
+            </button>
+            <button class="vt-btn" id="btnMap" onclick="switchView('map')">
+              <i class="fa-solid fa-earth-americas"></i> World Map
+            </button>
+          </div>
+        </div>
+        <div style="padding:.75rem">
+          <div id="rankings-chart" style="height:420px"></div>
+          <div id="choropleth-chart" style="height:420px;display:none"></div>
+        </div>
+      </div>
+
+      <!-- Full rankings table -->
+      <div class="results-card">
+        <div class="results-header">
+          <h2><i class="fa-solid fa-table me-1" style="color:var(--es-pur)"></i>Full Rankings Table</h2>
+          <div style="display:flex;gap:.5rem">
+            <button class="pg-btn active" id="pgAll" onclick="showRows('all')">All</button>
+            <button class="pg-btn" id="pg50"  onclick="showRows(50)">Top 50</button>
+            <button class="pg-btn" id="pg20"  onclick="showRows(20)">Top 20</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="rank-table" id="rank-table">
+            <thead>
+              <tr>
+                <th style="width:60px">Rank</th>
+                <th>Country</th>
+                <th>Value</th>
+                <th style="width:140px">Bar</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% set max_val = namespace(v=0) %}
+              {% for c in rankings %}
+                {% if c.value and c.value|abs > max_val.v %}{% set max_val.v = c.value|abs %}{% endif %}
+              {% endfor %}
+              {% for c in rankings %}
+              <tr class="rank-row" data-rank="{{ c.rank }}" onclick="window.location='/country-profile/{{ c.iso3 }}'">
+                <td>
+                  {% if c.rank == 1 %}<span class="rank-badge gold">1</span>
+                  {% elif c.rank == 2 %}<span class="rank-badge silver">2</span>
+                  {% elif c.rank == 3 %}<span class="rank-badge bronze">3</span>
+                  {% else %}<span class="rank-badge normal">{{ c.rank }}</span>{% endif %}
+                </td>
+                <td>
+                  <a href="/country-profile/{{ c.iso3 }}" class="country-link" onclick="event.stopPropagation()">
+                    {{ c.name }}
+                  </a>
+                </td>
+                <td class="value-text">{{ c.value|format_number }} {{ indicator_unit }}</td>
+                <td>
+                  <div class="value-bar" style="width:{{ [((c.value|abs / max_val.v) * 120)|int, 2]|max }}px"></div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Sidebar -->
+    <div class="col-lg-4">
+
+      <!-- About indicator -->
+      <div class="info-box mb-3">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--es-muted);margin-bottom:.6rem">
+          <i class="fa-solid fa-circle-info me-1" style="color:var(--es-pur)"></i>About This Indicator
+        </div>
+        <p style="margin:0">{{ indicator_info }}</p>
+        <div style="margin-top:.75rem;font-size:.75rem"><strong>Source:</strong> {{ data_source }}</div>
+      </div>
+
+      <!-- Try another year -->
+      <div style="background:var(--es-card);border:1px solid var(--es-border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1rem">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--es-muted);margin-bottom:.75rem">
+          <i class="fa-solid fa-calendar me-1" style="color:var(--es-pur)"></i>Change Year
+        </div>
+        <div style="display:flex;gap:.5rem">
+          <input type="number" id="year-input" value="{{ year }}" min="2000" max="2026"
+            style="flex:1;background:rgba(255,255,255,.04);border:1px solid var(--es-border);border-radius:8px;color:var(--es-txt);padding:.45rem .75rem;font-size:.85rem;outline:none">
+          <button onclick="goToYear()" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);color:#fff;border:none;border-radius:8px;padding:.45rem 1rem;font-size:.82rem;font-weight:600;cursor:pointer">Go</button>
+        </div>
+      </div>
+
+      <!-- Explore more -->
+      <div style="background:var(--es-card);border:1px solid var(--es-border);border-radius:14px;padding:1.25rem 1.5rem;margin-bottom:1rem">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--es-muted);margin-bottom:.85rem">
+          <i class="fa-solid fa-compass me-1" style="color:var(--es-pur)"></i>Explore More
+        </div>
+        <div class="d-flex flex-column gap-1">
+          <a href="{{ url_for('rankings') }}" class="explore-link">
+            <i class="fa-solid fa-trophy" style="color:var(--es-pur);width:16px"></i> All Rankings
+          </a>
+          <a href="{{ url_for('index') }}" class="explore-link">
+            <i class="fa-solid fa-earth-americas" style="color:var(--es-pur);width:16px"></i> Interactive World Map
+          </a>
+          <a href="{{ url_for('correlations') }}" class="explore-link">
+            <i class="fa-solid fa-magnifying-glass-chart" style="color:var(--es-pur);width:16px"></i> Correlations Explorer
+          </a>
+          <a href="{{ url_for('compare') }}" class="explore-link">
+            <i class="fa-solid fa-code-compare" style="color:var(--es-pur);width:16px"></i> Compare Countries
+          </a>
+          <a href="{{ url_for('chartbook') }}" class="explore-link">
+            <i class="fa-solid fa-book-open" style="color:var(--es-pur);width:16px"></i> Global Chartbook
+          </a>
+        </div>
+      </div>
+
+      <!-- Related rankings -->
+      <div style="background:var(--es-card);border:1px solid var(--es-border);border-radius:14px;padding:1.25rem 1.5rem">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--es-muted);margin-bottom:.85rem">
+          <i class="fa-solid fa-link me-1" style="color:var(--es-pur)"></i>Related Rankings
+        </div>
+        <div class="d-flex flex-column gap-1">
+          <a href="/rankings/gdp/{{ year }}" class="explore-link"><i class="fa-solid fa-dollar-sign" style="color:var(--es-pur);width:16px"></i> GDP</a>
+          <a href="/rankings/gdp-per-capita/{{ year }}" class="explore-link"><i class="fa-solid fa-user" style="color:var(--es-pur);width:16px"></i> GDP per Capita</a>
+          <a href="/rankings/inflation/{{ year }}" class="explore-link"><i class="fa-solid fa-fire" style="color:var(--es-pur);width:16px"></i> Inflation</a>
+          <a href="/rankings/unemployment/{{ year }}" class="explore-link"><i class="fa-solid fa-briefcase" style="color:var(--es-pur);width:16px"></i> Unemployment</a>
+          <a href="/rankings/debt-to-gdp/{{ year }}" class="explore-link"><i class="fa-solid fa-scale-balanced" style="color:var(--es-pur);width:16px"></i> Debt / GDP</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+const allRankings = {{ rankings|tojson }};
+const indName = "{{ indicator.replace('_',' ').title()|replace('Gdp','GDP')|replace('Gni','GNI') }}";
+const indUnit = "{{ indicator_unit }}";
+const dataYear = {{ year }};
+const indicatorSlug = "{{ indicator.lower().replace('_','-') }}";
+
+// ── Bar chart (top 20) ──────────────────────────────────────────────────────
+const top20 = allRankings.slice(0, 20);
+const barColors = top20.map((c, i) =>
+  i === 0 ? '#f59e0b' : i === 1 ? '#94a3b8' : i === 2 ? '#d97706' : '#8b5cf6');
+
+function fmtVal(v) {
+  if (v === null || v === undefined) return 'N/A';
+  const a = Math.abs(v);
+  if (a >= 1e12) return (v/1e12).toFixed(2) + 'T';
+  if (a >= 1e9)  return (v/1e9).toFixed(2)  + 'B';
+  if (a >= 1e6)  return (v/1e6).toFixed(2)  + 'M';
+  return v.toLocaleString(undefined, {maximumFractionDigits: 2});
+}
+
+Plotly.newPlot('rankings-chart', [{
+  x: top20.map(c => c.value),
+  y: top20.map(c => c.name),
+  type: 'bar', orientation: 'h',
+  marker: { color: barColors },
+  text: top20.map(c => fmtVal(c.value) + (indUnit ? ' ' + indUnit : '')),
+  textposition: 'outside',
+  textfont: { color: '#94a3b8', size: 10 },
+  hovertemplate: '<b>%{y}</b><br>' + indName + ': %{x:,.2f}' + (indUnit ? ' ' + indUnit : '') + '<extra></extra>'
+}], {
+  paper_bgcolor: 'transparent', plot_bgcolor: 'rgba(255,255,255,.02)',
+  font: { color: '#94a3b8', size: 11 },
+  margin: { t: 12, r: 90, b: 32, l: 130 },
+  xaxis: { gridcolor: 'rgba(255,255,255,.05)', color: '#64748b', zeroline: false },
+  yaxis: { gridcolor: 'rgba(255,255,255,.04)', color: '#94a3b8', autorange: 'reversed' },
+  hoverlabel: { bgcolor: '#1e1b4b', bordercolor: 'rgba(139,92,246,.4)', font: { color: '#e2e8f0' } }
+}, { responsive: true, displayModeBar: false });
+
+// ── Choropleth map ──────────────────────────────────────────────────────────
+let mapDrawn = false;
+function drawMap() {
+  if (mapDrawn) return;
+  mapDrawn = true;
+  const locs  = allRankings.map(c => c.iso3);
+  const zvals = allRankings.map(c => c.value);
+  const names = allRankings.map(c => c.name);
+  const texts = allRankings.map(c =>
+    '<b>' + c.name + '</b><br>' + indName + ': ' + fmtVal(c.value) + (indUnit ? ' ' + indUnit : '') + '<br>Rank: #' + c.rank
+  );
+  Plotly.newPlot('choropleth-chart', [{
+    type: 'choropleth',
+    locationmode: 'ISO-3',
+    locations: locs,
+    z: zvals,
+    text: texts,
+    hovertemplate: '%{text}<extra></extra>',
+    colorscale: [
+      [0,    '#0d0d1a'],
+      [0.15, '#2e1065'],
+      [0.35, '#4c1d95'],
+      [0.55, '#6d28d9'],
+      [0.75, '#8b5cf6'],
+      [0.90, '#a78bfa'],
+      [1.0,  '#c4b5fd']
+    ],
+    reversescale: false,
+    showscale: true,
+    colorbar: {
+      title: { text: indUnit || indName, font: { color: '#94a3b8', size: 11 } },
+      tickfont: { color: '#94a3b8', size: 10 },
+      bgcolor: 'rgba(18,18,42,0.8)',
+      bordercolor: 'rgba(139,92,246,.3)',
+      borderwidth: 1,
+      len: 0.75,
+      thickness: 14
+    },
+    marker: { line: { color: 'rgba(139,92,246,.25)', width: 0.5 } }
+  }], {
+    paper_bgcolor: 'transparent',
+    geo: {
+      bgcolor: 'transparent',
+      showframe: false,
+      showcoastlines: true, coastlinecolor: 'rgba(139,92,246,.3)', coastlinewidth: 0.8,
+      showland: true, landcolor: '#1a1a2e',
+      showocean: true, oceancolor: '#0d0d1a',
+      showlakes: false,
+      showcountries: true, countrycolor: 'rgba(139,92,246,.2)', countrywidth: 0.5,
+      projection: { type: 'natural earth' }
+    },
+    margin: { t: 0, r: 0, b: 0, l: 0 },
+    hoverlabel: { bgcolor: '#1e1b4b', bordercolor: 'rgba(139,92,246,.5)', font: { color: '#e2e8f0', size: 12 } }
+  }, { responsive: true, displayModeBar: false });
+}
+
+// ── View toggle ──────────────────────────────────────────────────────────────
+function switchView(view) {
+  const barDiv = document.getElementById('rankings-chart');
+  const mapDiv = document.getElementById('choropleth-chart');
+  const btnBar = document.getElementById('btnBar');
+  const btnMap = document.getElementById('btnMap');
+  const title  = document.getElementById('chart-title');
+  if (view === 'bar') {
+    barDiv.style.display = ''; mapDiv.style.display = 'none';
+    btnBar.classList.add('active'); btnMap.classList.remove('active');
+    title.innerHTML = '<i class="fa-solid fa-chart-bar me-2" style="color:var(--es-pur)"></i>Top 20 — ' + indName;
+    Plotly.Plots.resize('rankings-chart');
+  } else {
+    barDiv.style.display = 'none'; mapDiv.style.display = '';
+    btnMap.classList.add('active'); btnBar.classList.remove('active');
+    title.innerHTML = '<i class="fa-solid fa-earth-americas me-2" style="color:var(--es-pur)"></i>World Map — ' + indName;
+    drawMap();
+    setTimeout(() => Plotly.Plots.resize('choropleth-chart'), 50);
+  }
+}
+
+// ── Table filter ──────────────────────────────────────────────────────────────
+function showRows(n) {
+  document.querySelectorAll('.rank-row').forEach(r => {
+    const rank = parseInt(r.dataset.rank);
+    r.style.display = (n === 'all' || rank <= n) ? '' : 'none';
+  });
+  ['pgAll','pg50','pg20'].forEach(id => document.getElementById(id).classList.remove('active'));
+  const map = { 'all': 'pgAll', 50: 'pg50', 20: 'pg20' };
+  document.getElementById(map[n]).classList.add('active');
+}
+
+// ── Change year ──────────────────────────────────────────────────────────────
+function goToYear() {
+  const y = parseInt(document.getElementById('year-input').value);
+  if (y >= 2000 && y <= 2026) {
+    window.location = '/rankings/' + indicatorSlug + '/' + y;
+  }
+}
+document.getElementById('year-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') goToYear();
+});
+</script>
+{% endblock %}

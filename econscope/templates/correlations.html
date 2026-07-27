@@ -1,0 +1,337 @@
+{% extends 'layout.html' %}
+{% block title %}Economic Correlations – EconScope{% endblock %}
+{% block styles %}
+<style>
+.page-hero {
+  background: radial-gradient(ellipse 70% 40% at 50% 0%, rgba(139,92,246,.12) 0%, transparent 60%);
+  border-bottom: 1px solid var(--es-border);
+  padding: 2.5rem 0 2rem;
+}
+.page-hero h1 { font-size: 1.75rem; font-weight: 800; color: var(--es-txt); margin-bottom: .35rem; }
+
+.form-card {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 16px;
+  padding: 1.75rem;
+}
+.form-label-es {
+  font-size: .72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--es-muted); margin-bottom: .45rem; display: block;
+}
+.form-input-es, .form-select-es {
+  width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--es-border);
+  border-radius: 10px; color: var(--es-txt); padding: .65rem 1rem; font-size: .88rem; transition: border-color .2s;
+}
+.form-select-es { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%238b5cf6' d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; background-size: 12px; padding-right: 2.5rem; }
+.form-select-es option { background: #12122a; }
+.form-input-es:focus, .form-select-es:focus { outline: none; border-color: rgba(139,92,246,.6); background: rgba(139,92,246,.05); }
+optgroup { background: #0d0d1a; color: #8b5cf6; }
+
+/* Mode toggle */
+.mode-toggle { display: flex; background: rgba(255,255,255,.04); border-radius: 10px; padding: .25rem; margin-bottom: 1.5rem; }
+.mode-btn { flex: 1; padding: .55rem 1rem; border-radius: 8px; border: none; background: transparent; color: var(--es-muted); font-size: .85rem; font-weight: 600; cursor: pointer; transition: all .2s; }
+.mode-btn.active { background: rgba(139,92,246,.2); color: var(--es-purl); }
+
+.btn-run {
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #fff; border: none; border-radius: 10px;
+  padding: .8rem 2rem; font-weight: 700; font-size: .95rem;
+  cursor: pointer; transition: all .2s;
+  box-shadow: 0 4px 16px rgba(124,58,237,.35); width: 100%;
+}
+.btn-run:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(124,58,237,.5); }
+
+/* Info cards */
+.info-card { background: var(--es-card); border: 1px solid var(--es-border); border-radius: 14px; padding: 1.1rem 1.3rem; display: flex; align-items: flex-start; gap: .85rem; }
+.info-icon { width: 36px; height: 36px; border-radius: 9px; background: rgba(139,92,246,.12); display: flex; align-items: center; justify-content: center; font-size: .9rem; color: var(--es-purl); flex-shrink: 0; }
+.info-card h5 { font-size: .85rem; font-weight: 700; color: var(--es-txt); margin-bottom: .2rem; }
+.info-card p { font-size: .76rem; color: var(--es-muted); margin: 0; line-height: 1.5; }
+
+/* Example correlations */
+.corr-example { display: flex; align-items: center; gap: .75rem; padding: .6rem .9rem; border-radius: 10px; border: 1px solid var(--es-border); background: rgba(255,255,255,.02); cursor: pointer; transition: all .2s; }
+.corr-example:hover { border-color: rgba(139,92,246,.4); background: rgba(139,92,246,.06); }
+.corr-badge { font-size: .68rem; font-weight: 700; padding: .2rem .5rem; border-radius: 6px; }
+.corr-positive { background: rgba(52,211,153,.12); color: #34d399; }
+.corr-negative { background: rgba(239,68,68,.1); color: #ef4444; }
+.corr-neutral { background: rgba(245,158,11,.1); color: #f59e0b; }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="page-hero">
+  <div class="container">
+    <div class="d-flex align-items-start gap-3">
+      <div style="width:52px;height:52px;border-radius:14px;background:rgba(139,92,246,.15);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--es-purl);flex-shrink:0">
+        <i class="fa-solid fa-magnifying-glass-chart" style="font-size:1.2rem"></i>
+      </div>
+      <div>
+        <h1>Correlations Explorer</h1>
+        <p style="color:var(--es-muted);font-size:.95rem;max-width:520px">Discover statistical relationships between economic indicators for one or two countries — scatter plots reveal which macro factors move together over time.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="padding-top:2rem;padding-bottom:3rem">
+  <div class="row g-4">
+    <!-- FORM -->
+    <div class="col-lg-5">
+      <div class="form-card">
+        <h2 style="font-size:1rem;font-weight:700;color:var(--es-txt);margin-bottom:1.25rem">
+          <i class="fa-solid fa-sliders me-2" style="color:var(--es-pur)"></i>Configure Analysis
+        </h2>
+
+        <!-- Mode toggle -->
+        <div class="mode-toggle" id="mode-toggle">
+          <button class="mode-btn active" id="btn-single" onclick="setMode('single')">Single Country</button>
+          <button class="mode-btn" id="btn-two" onclick="setMode('two')">Two Countries</button>
+        </div>
+
+        <form id="correlation_form" action="/correlations/analyze" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="mode" id="mode-input" value="single">
+
+          <!-- Single country -->
+          <div id="single-country-block" class="mb-3">
+            <label class="form-label-es" for="country_search">Country</label>
+            <input type="text" id="country_search" class="form-input-es" placeholder="Type country name…" autocomplete="off">
+            <input type="hidden" id="country" name="country">
+            <div id="country-dd" style="display:none;background:#1a1a30;border:1px solid var(--es-border);border-radius:10px;max-height:200px;overflow-y:auto;margin-top:.25rem"></div>
+          </div>
+
+          <!-- Two countries -->
+          <div id="two-country-block" style="display:none" class="mb-3">
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label-es">Country 1</label>
+                <input type="text" id="country1_search" class="form-input-es" placeholder="Country 1…" autocomplete="off">
+                <input type="hidden" id="country1" name="country1">
+                <div id="c1-dd" style="display:none;background:#1a1a30;border:1px solid var(--es-border);border-radius:10px;max-height:160px;overflow-y:auto;margin-top:.25rem"></div>
+              </div>
+              <div class="col-6">
+                <label class="form-label-es">Country 2</label>
+                <input type="text" id="country2_search" class="form-input-es" placeholder="Country 2…" autocomplete="off">
+                <input type="hidden" id="country2" name="country2">
+                <div id="c2-dd" style="display:none;background:#1a1a30;border:1px solid var(--es-border);border-radius:10px;max-height:160px;overflow-y:auto;margin-top:.25rem"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Indicators -->
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <label class="form-label-es" for="indicator1">X-Axis Indicator</label>
+              <select id="indicator1" name="indicator1" class="form-select-es" required>
+                <option value="" disabled selected>Select…</option>
+                <optgroup label="Output & Growth">
+                  {% for ind in valid_indicators | sort %}
+                    {% if ind in ['gdp','gdp_per_capita','gdp_growth','gni_per_capita','gross_savings','gross_capital_formation'] %}
+                      <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </optgroup>
+                <optgroup label="Prices & Labour">
+                  {% for ind in valid_indicators | sort %}
+                    {% if ind in ['inflation','unemployment','youth_unemployment','interest_rate'] %}
+                      <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </optgroup>
+                <optgroup label="Fiscal">
+                  {% for ind in valid_indicators | sort %}
+                    {% if ind in ['debt_to_gdp','government_expenditure_gdp','tax_revenue','government_effectiveness'] %}
+                      <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </optgroup>
+                <optgroup label="Trade & Finance">
+                  {% for ind in valid_indicators | sort %}
+                    {% if ind in ['exports_gdp','imports_gdp','trade_gdp','current_account_balance_gdp','foreign_direct_investment'] %}
+                      <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </optgroup>
+                <optgroup label="All Indicators">
+                  {% for ind in valid_indicators | sort %}
+                    <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                  {% endfor %}
+                </optgroup>
+              </select>
+            </div>
+            <div class="col-6">
+              <label class="form-label-es" for="indicator2">Y-Axis Indicator</label>
+              <select id="indicator2" name="indicator2" class="form-select-es" required>
+                <option value="" disabled selected>Select…</option>
+                <optgroup label="Output & Growth">
+                  {% for ind in valid_indicators | sort %}
+                    {% if ind in ['gdp','gdp_per_capita','gdp_growth','gni_per_capita','gross_savings','gross_capital_formation'] %}
+                      <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </optgroup>
+                <optgroup label="Prices & Labour">
+                  {% for ind in valid_indicators | sort %}
+                    {% if ind in ['inflation','unemployment','youth_unemployment','interest_rate'] %}
+                      <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                    {% endif %}
+                  {% endfor %}
+                </optgroup>
+                <optgroup label="All Indicators">
+                  {% for ind in valid_indicators | sort %}
+                    <option value="{{ ind }}">{{ ind.replace('_',' ').title() }}</option>
+                  {% endfor %}
+                </optgroup>
+              </select>
+            </div>
+          </div>
+
+          <!-- Year range -->
+          <div class="row g-2 mb-4">
+            <div class="col-6">
+              <label class="form-label-es" for="start_year">From Year</label>
+              <input type="number" id="start_year" name="start_year" class="form-input-es" value="2000" min="1960" max="{{ current_year }}">
+            </div>
+            <div class="col-6">
+              <label class="form-label-es" for="end_year">To Year</label>
+              <input type="number" id="end_year" name="end_year" class="form-input-es" value="{{ current_year }}" min="1960" max="{{ current_year }}">
+            </div>
+          </div>
+
+          <button type="submit" class="btn-run">
+            <i class="fa-solid fa-magnifying-glass-chart me-2"></i>Analyze Correlation
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT: Info + Examples -->
+    <div class="col-lg-7">
+      <div class="d-flex flex-column gap-3 mb-4">
+        <div class="info-card">
+          <div class="info-icon"><i class="fa-solid fa-circle-info"></i></div>
+          <div>
+            <h5>What Does This Show?</h5>
+            <p>A scatter plot of annual data points for two indicators. Each dot = one year. A trend line shows the statistical relationship (correlation coefficient displayed).</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon"><i class="fa-solid fa-arrows-left-right"></i></div>
+          <div>
+            <h5>Two-Country Mode</h5>
+            <p>Compare how the same pair of indicators correlates differently between countries — useful for spotting structural economic differences.</p>
+          </div>
+        </div>
+        <div class="info-card">
+          <div class="info-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          <div>
+            <h5>Correlation ≠ Causation</h5>
+            <p>Strong correlations are interesting but don't prove causation. Use this as a hypothesis generator, not a policy prescription.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Example correlations -->
+      <div style="background:var(--es-card);border:1px solid var(--es-border);border-radius:14px;padding:1.25rem 1.5rem">
+        <div style="font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--es-muted);margin-bottom:.85rem">Classic Economic Correlations to Try</div>
+        <div class="d-flex flex-column gap-2">
+          <div class="corr-example" onclick="presetCorr('USA','gdp_per_capita','life_expectancy')">
+            <span class="corr-badge corr-positive">+</span>
+            <div>
+              <div style="font-size:.82rem;font-weight:600;color:var(--es-txt)">GDP per Capita vs Life Expectancy</div>
+              <div style="font-size:.72rem;color:var(--es-muted)">Wealthier countries tend to live longer — USA</div>
+            </div>
+          </div>
+          <div class="corr-example" onclick="presetCorr('USA','unemployment','inflation')">
+            <span class="corr-badge corr-negative">-</span>
+            <div>
+              <div style="font-size:.82rem;font-weight:600;color:var(--es-txt)">Unemployment vs Inflation (Phillips Curve)</div>
+              <div style="font-size:.72rem;color:var(--es-muted)">Classic tradeoff — does it still hold?</div>
+            </div>
+          </div>
+          <div class="corr-example" onclick="presetCorr('USA','gdp_growth','unemployment')">
+            <span class="corr-badge corr-negative">-</span>
+            <div>
+              <div style="font-size:.82rem;font-weight:600;color:var(--es-txt)">GDP Growth vs Unemployment (Okun's Law)</div>
+              <div style="font-size:.72rem;color:var(--es-muted)">Growth reduces unemployment — test with any country</div>
+            </div>
+          </div>
+          <div class="corr-example" onclick="presetCorr('USA','trade_gdp','gdp_growth')">
+            <span class="corr-badge corr-neutral">?</span>
+            <div>
+              <div style="font-size:.82rem;font-weight:600;color:var(--es-txt)">Trade Openness vs GDP Growth</div>
+              <div style="font-size:.72rem;color:var(--es-muted)">Does more trade mean faster growth?</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Countries data
+const COUNTRIES = [
+  {% for code, name in countries %}
+  {code:'{{ code }}', name:'{{ name|replace("'","\\'") }}'},
+  {% endfor %}
+];
+
+function makeDropdown(inputId, hiddenId, ddId) {
+  const inp = document.getElementById(inputId);
+  const hid = document.getElementById(hiddenId);
+  const dd  = document.getElementById(ddId);
+  inp.addEventListener('input', () => {
+    const q = inp.value.toLowerCase().trim();
+    if (!q) { dd.style.display = 'none'; return; }
+    const matches = COUNTRIES.filter(c => c.name.toLowerCase().includes(q)).slice(0, 10);
+    dd.innerHTML = matches.map(c =>
+      `<div style="padding:.5rem 1rem;cursor:pointer;font-size:.84rem;color:var(--es-muted);border-bottom:1px solid rgba(255,255,255,.04);transition:background .15s" onmouseenter="this.style.background='rgba(139,92,246,.1)'" onmouseleave="this.style.background=''" onclick="pickCountry('${c.code}','${c.name.replace(/'/g,"\\'")}}','${inputId}','${hiddenId}','${ddId}')">${c.name}</div>`
+    ).join('') || '<div style="padding:.5rem 1rem;font-size:.82rem;color:var(--es-muted)">No results</div>';
+    dd.style.display = 'block';
+  });
+}
+function pickCountry(code, name, inputId, hiddenId, ddId) {
+  document.getElementById(inputId).value = name;
+  document.getElementById(hiddenId).value = code;
+  document.getElementById(ddId).style.display = 'none';
+}
+makeDropdown('country_search','country','country-dd');
+makeDropdown('country1_search','country1','c1-dd');
+makeDropdown('country2_search','country2','c2-dd');
+
+document.addEventListener('click', e => {
+  ['country-dd','c1-dd','c2-dd'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && !el.contains(e.target)) el.style.display = 'none';
+  });
+});
+
+// Mode toggle
+function setMode(mode) {
+  document.getElementById('mode-input').value = mode;
+  document.getElementById('btn-single').classList.toggle('active', mode === 'single');
+  document.getElementById('btn-two').classList.toggle('active', mode === 'two');
+  document.getElementById('single-country-block').style.display = mode === 'single' ? '' : 'none';
+  document.getElementById('two-country-block').style.display = mode === 'two' ? '' : 'none';
+}
+
+// Preset examples
+function presetCorr(country, ind1, ind2) {
+  setMode('single');
+  // Set country
+  const c = COUNTRIES.find(x => x.code === country);
+  if (c) {
+    document.getElementById('country_search').value = c.name;
+    document.getElementById('country').value = c.code;
+  }
+  // Set indicators
+  const sel1 = document.getElementById('indicator1');
+  const sel2 = document.getElementById('indicator2');
+  for (const opt of sel1.options) { if (opt.value === ind1) { opt.selected = true; break; } }
+  for (const opt of sel2.options) { if (opt.value === ind2) { opt.selected = true; break; } }
+}
+</script>
+{% endblock %}

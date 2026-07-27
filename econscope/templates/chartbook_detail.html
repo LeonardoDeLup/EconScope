@@ -1,0 +1,181 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<style>
+/* ===== Dark theme overrides for this page ===== */
+.card, .card-body, .card-header, .card-footer {
+  background: rgba(255,255,255,0.05) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+  color: #e0e0e0 !important;
+}
+h1,h2,h3,h4,h5,h6,
+.card-title, .card-subtitle { color: #f0f0f0 !important; }
+p, span, li, td, th, label, small,
+.form-label, .form-text { color: #d0d0d0 !important; }
+.text-muted { color: rgba(255,255,255,0.55) !important; }
+.text-dark { color: #e0e0e0 !important; }
+.form-control, .form-select, .form-range, .input-group-text {
+  background-color: #0d0d1a !important;
+  color: #e0e0e0 !important;
+  border-color: rgba(255,255,255,0.2) !important;
+}
+.form-control::placeholder { color: rgba(255,255,255,0.35) !important; }
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #e0e0e0;
+  --bs-table-border-color: rgba(255,255,255,0.1);
+  --bs-table-striped-bg: rgba(255,255,255,0.04);
+  --bs-table-hover-bg: rgba(255,255,255,0.07);
+}
+.table thead th { color: #a78bfa !important; border-bottom-color: rgba(107,70,193,0.4) !important; }
+.badge.bg-light, .badge.text-bg-light { background-color: rgba(255,255,255,0.12) !important; color: #e0e0e0 !important; }
+.badge.bg-secondary { background-color: rgba(107,70,193,0.4) !important; }
+.bg-light, .bg-white { background-color: rgba(255,255,255,0.05) !important; }
+.border, .border-0 ~ *, [class*='border-'] { border-color: rgba(255,255,255,0.1) !important; }
+.alert-info { background: rgba(107,70,193,0.2) !important; border-color: rgba(107,70,193,0.4) !important; color: #d0b0ff !important; }
+.progress { background-color: rgba(255,255,255,0.1) !important; }
+.list-group-item { background: rgba(255,255,255,0.04) !important; border-color: rgba(255,255,255,0.08) !important; color: #e0e0e0 !important; }
+.dropdown-menu { background: #16213e !important; border-color: rgba(255,255,255,0.15) !important; }
+.dropdown-item { color: #e0e0e0 !important; }
+.dropdown-item:hover { background: rgba(167,139,250,0.15) !important; }
+/* Plotly / chart containers */
+.js-plotly-plot { background: transparent !important; }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid py-4 px-3 px-md-4">
+  <div class="row mb-3">
+    <div class="col">
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb small">
+          <li class="breadcrumb-item"><a href="/chartbook">Chartbook</a></li>
+          <li class="breadcrumb-item active">{{ chart.title }}</li>
+        </ol>
+      </nav>
+      <h1 class="h3 fw-bold mb-1">{{ chart.title }}</h1>
+      <p class="text-muted mb-0">{{ chart.description }}</p>
+    </div>
+    <div class="col-auto d-flex gap-2 align-items-center">
+      <span class="badge bg-{{ chart.color }}">{{ chart.category }}</span>
+      <span class="text-muted small"><i class="fas fa-calendar me-1"></i>{{ chart.years }}</span>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Main Chart -->
+    <div class="col-lg-9">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <div id="mainChart" style="height:460px;"></div>
+        </div>
+        <div class="card-footer bg-transparent border-top d-flex justify-content-between align-items-center">
+          <small class="text-muted"><i class="fas fa-database me-1"></i>Source: World Bank</small>
+          <div class="d-flex gap-2">
+            <div class="input-group input-group-sm" style="width:420px;">
+              <span class="input-group-text">Embed</span>
+              <input type="text" class="form-control form-control-sm" id="embedCode" readonly
+                     value='&lt;iframe src="{{ embed_url }}" width="700" height="420" frameborder="0" style="border-radius:8px;"&gt;&lt;/iframe&gt;'>
+              <button class="btn btn-outline-secondary" onclick="copyEmbed()">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+            <a href="{{ embed_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+              <i class="fas fa-external-link-alt me-1"></i>Open Embed
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sidebar: other charts -->
+    <div class="col-lg-3">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body">
+          <h6 class="fw-semibold mb-3">More Charts</h6>
+          <div class="list-group list-group-flush">
+            {% for c in charts %}
+            {% if c.slug != chart.slug %}
+            <a href="/chartbook/{{ c.slug }}" class="list-group-item list-group-item-action py-2 px-0 border-0">
+              <span class="badge bg-{{ c.color }} me-2">{{ c.category }}</span>
+              <small>{{ c.title }}</small>
+            </a>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+const CHART_DATA    = {{ chart_data | safe }};
+const COUNTRY_NAMES = {{ country_names | safe }};
+const CHART_TYPE    = "{{ chart.chart_type }}";
+const Y_LABEL       = "{{ chart.unit }}";
+const CHART_TITLE   = {{ chart.title | tojson }};
+
+const colors = ['#0d6efd','#dc3545','#198754','#fd7e14','#6f42c1','#20c997','#0dcaf0','#ffc107'];
+
+function buildTraces() {
+  const traces = [];
+  let idx = 0;
+  for (const [cc, pts] of Object.entries(CHART_DATA)) {
+    if (cc === '_secondary') continue;
+    const name = COUNTRY_NAMES[cc] || cc;
+    const xs = pts.map(p => p.year);
+    const ys = pts.map(p => p.value);
+    if (CHART_TYPE === 'bar') {
+      // For bar charts, use the most recent value per country
+      const lastPt = pts[pts.length - 1];
+      if (lastPt) {
+        traces.push({x: [name], y: [lastPt.value], name, type: 'bar',
+                     marker: {color: colors[idx % colors.length]}});
+      }
+    } else if (CHART_TYPE === 'scatter' && CHART_DATA._secondary) {
+      const gdp = CHART_DATA._secondary[cc];
+      const le  = pts.length ? pts[pts.length - 1].value : null;
+      if (gdp && le) {
+        traces.push({x: [gdp], y: [le], mode: 'markers+text', type: 'scatter',
+                     text: [name], textposition: 'top center',
+                     marker: {size: 10, color: colors[idx % colors.length]},
+                     name, showlegend: false});
+      }
+    } else {
+      traces.push({x: xs, y: ys, name, type: 'scatter', mode: 'lines+markers',
+                   line: {color: colors[idx % colors.length], width: 2},
+                   marker: {size: 4}});
+    }
+    idx++;
+  }
+  return traces;
+}
+
+const layout = {
+  margin: {t: 30, b: 60, l: 70, r: 20},
+  yaxis: {title: Y_LABEL},
+  xaxis: {title: CHART_TYPE === 'scatter' ? 'GDP per Capita (2017 int\'l $)' : 'Year'},
+  legend: {orientation: 'h', y: -0.2},
+  paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+  font: {family: 'Inter, sans-serif', size: 12},
+  hovermode: 'closest'
+};
+
+Plotly.newPlot('mainChart', buildTraces(), layout, {responsive: true, displayModeBar: true, displaylogo: false});
+
+function copyEmbed() {
+  const input = document.getElementById('embedCode');
+  input.select();
+  navigator.clipboard.writeText(input.value).then(() => {
+    const btn = event.target.closest('button');
+    const orig = btn.innerHTML;
+    btn.innerHTML = '<i class="fas fa-check"></i>';
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  });
+}
+</script>
+{% endblock %}

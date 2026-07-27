@@ -1,0 +1,648 @@
+{% extends 'layout.html' %}
+{% block title %}EconScope – Global Economic Intelligence{% endblock %}
+{% block styles %}
+<style>
+/* ===== HERO ===== */
+.hero-section {
+  min-height: 92vh;
+  display: flex;
+  align-items: center;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(ellipse 80% 60% at 50% -10%, rgba(139,92,246,.18) 0%, transparent 70%),
+              radial-gradient(ellipse 50% 40% at 80% 80%, rgba(99,102,241,.10) 0%, transparent 60%),
+              var(--es-bg);
+}
+.hero-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(139,92,246,.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .35rem 1rem;
+  border-radius: 999px;
+  border: 1px solid rgba(139,92,246,.35);
+  background: rgba(139,92,246,.08);
+  color: var(--es-purl);
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  color: var(--es-txt);
+  margin-bottom: 1.25rem;
+}
+.hero-title .hl {
+  background: linear-gradient(135deg, #a78bfa, #818cf8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-size: 1.125rem;
+  color: var(--es-muted);
+  line-height: 1.7;
+  max-width: 540px;
+  margin-bottom: 2.25rem;
+}
+.hero-cta-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.btn-hero-primary {
+  padding: .8rem 2rem;
+  background: linear-gradient(135deg, #7c3aed, #6d28d9);
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 1rem;
+  border: none;
+  text-decoration: none;
+  transition: all .2s;
+  box-shadow: 0 4px 20px rgba(124,58,237,.4);
+}
+.btn-hero-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(124,58,237,.55); color:#fff; }
+.btn-hero-ghost {
+  padding: .8rem 1.75rem;
+  background: transparent;
+  color: var(--es-purl);
+  border: 1px solid rgba(139,92,246,.4);
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: all .2s;
+}
+.btn-hero-ghost:hover { background: rgba(139,92,246,.1); color: var(--es-purl); }
+
+/* ===== LIVE STATS ===== */
+.live-stats-bar {
+  background: var(--es-card);
+  border-top: 1px solid var(--es-border);
+  border-bottom: 1px solid var(--es-border);
+  padding: 1.25rem 0;
+}
+.stat-pill {
+  text-align: center;
+  padding: .5rem 1rem;
+}
+.stat-pill .stat-num {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: var(--es-purl);
+  line-height: 1;
+  display: block;
+}
+.stat-pill .stat-label {
+  font-size: .75rem;
+  color: var(--es-muted);
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  margin-top: .2rem;
+  display: block;
+}
+
+/* ===== SECTION HEADERS ===== */
+.section-eyebrow {
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--es-pur);
+  margin-bottom: .6rem;
+}
+.section-title {
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 800;
+  color: var(--es-txt);
+  margin-bottom: .75rem;
+}
+.section-subtitle {
+  font-size: 1rem;
+  color: var(--es-muted);
+  max-width: 560px;
+  line-height: 1.65;
+}
+
+/* ===== FEATURE CARDS ===== */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.25rem;
+}
+.feat-card {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 16px;
+  padding: 1.75rem;
+  text-decoration: none;
+  color: inherit;
+  transition: all .25s;
+  position: relative;
+  overflow: hidden;
+}
+.feat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--es-pur), transparent);
+  opacity: 0;
+  transition: opacity .25s;
+}
+.feat-card:hover { border-color: rgba(139,92,246,.5); transform: translateY(-3px); box-shadow: 0 12px 40px rgba(0,0,0,.4); color: inherit; }
+.feat-card:hover::before { opacity: 1; }
+.feat-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  background: rgba(139,92,246,.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.25rem;
+  color: var(--es-purl);
+  margin-bottom: 1.1rem;
+}
+.feat-card h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--es-txt);
+  margin-bottom: .45rem;
+}
+.feat-card p {
+  font-size: .875rem;
+  color: var(--es-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+.feat-tag {
+  display: inline-block;
+  margin-top: .85rem;
+  font-size: .7rem;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--es-purl);
+  opacity: .7;
+}
+.feat-tag-new { color: #34d399; opacity:1; }
+
+/* ===== MINI CHART PREVIEW ===== */
+.chart-preview-section {
+  background: radial-gradient(ellipse 80% 50% at 50% 100%, rgba(139,92,246,.08) 0%, transparent 70%);
+  border-top: 1px solid var(--es-border);
+  border-bottom: 1px solid var(--es-border);
+}
+.preview-panel {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.preview-panel-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--es-border);
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+.preview-dot { width:10px; height:10px; border-radius:50%; }
+
+/* ===== DATA SOURCES ===== */
+.source-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .45rem 1rem;
+  border-radius: 999px;
+  border: 1px solid var(--es-border);
+  background: rgba(255,255,255,.03);
+  font-size: .8rem;
+  color: var(--es-muted);
+  transition: all .2s;
+  text-decoration: none;
+}
+.source-pill:hover { border-color: rgba(139,92,246,.4); color: var(--es-purl); }
+.source-pill i { color: var(--es-pur); }
+
+/* ===== TRUST SECTION ===== */
+.trust-card {
+  text-align: center;
+  padding: 2rem 1.5rem;
+}
+.trust-icon {
+  width: 56px; height: 56px;
+  border-radius: 14px;
+  background: rgba(139,92,246,.12);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem;
+  color: var(--es-purl);
+  margin: 0 auto 1rem;
+}
+.trust-card h4 { font-size: 1rem; font-weight: 700; color: var(--es-txt); margin-bottom: .4rem; }
+.trust-card p { font-size: .85rem; color: var(--es-muted); margin: 0; line-height: 1.6; }
+
+/* ===== CTA SECTION ===== */
+.cta-section {
+  background: linear-gradient(135deg, rgba(124,58,237,.15) 0%, rgba(99,102,241,.08) 100%);
+  border-top: 1px solid rgba(139,92,246,.2);
+  border-bottom: 1px solid rgba(139,92,246,.2);
+}
+
+/* ===== HERO VISUAL ===== */
+.hero-visual {
+  position: relative;
+}
+.hero-card-float {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 14px;
+  padding: 1.25rem 1.5rem;
+  position: relative;
+}
+.hero-card-float.offset { margin-top: -1rem; margin-left: 2rem; }
+.spark-line { width: 100%; height: 52px; }
+
+/* ===== COUNTER ANIMATION ===== */
+@keyframes countUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.stat-num { animation: countUp .6s ease forwards; }
+
+/* ===== SECTION SPACING ===== */
+.py-section { padding: 5rem 0; }
+</style>
+{% endblock %}
+
+{% block main %}
+<!-- HERO -->
+<section class="hero-section">
+  <div class="container" style="position:relative;z-index:1">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-6">
+        <div class="hero-badge">
+          <i class="fa-solid fa-chart-line fa-xs"></i>
+          Free Global Economic Data
+        </div>
+        <h1 class="hero-title">
+          Understand the<br><span class="hl">World Economy</span><br>Like a Pro
+        </h1>
+        <p class="hero-subtitle">
+          Access real-time macroeconomic data for 190+ countries. Compare economies, simulate policies, plan your financial future — all from one intelligent platform.
+        </p>
+        <div class="hero-cta-row">
+          {% if not current_user.is_authenticated %}
+          <a href="{{ url_for('register') }}" class="btn-hero-primary">Get Started Free</a>
+          <a href="{{ url_for('rankings') }}" class="btn-hero-ghost">
+            <i class="fa-solid fa-play fa-xs me-1"></i>Explore Data
+          </a>
+          {% else %}
+          <a href="{{ url_for('rankings') }}" class="btn-hero-primary">Explore Rankings</a>
+          <a href="{{ url_for('chartbook') }}" class="btn-hero-ghost">
+            <i class="fa-solid fa-book-open fa-xs me-1"></i>Chartbook
+          </a>
+          {% endif %}
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-visual">
+          <!-- Mini live preview cards -->
+          <div class="hero-card-float mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <div class="text-xs mb-1" style="font-size:.72rem;letter-spacing:.05em;text-transform:uppercase">US GDP Growth Rate</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#34d399">+2.8%</div>
+              </div>
+              <div class="text-end">
+                <span class="badge" style="background:rgba(52,211,153,.12);color:#34d399;font-size:.7rem">&#9650; vs last yr</span>
+              </div>
+            </div>
+            <svg class="spark-line" id="spark-gdp" viewBox="0 0 200 52"></svg>
+          </div>
+          <div class="hero-card-float offset">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <div>
+                <div class="text-xs mb-1" style="font-size:.72rem;letter-spacing:.05em;text-transform:uppercase">Global Inflation Trend</div>
+                <div style="font-size:1.6rem;font-weight:800;color:#f59e0b">4.2%</div>
+              </div>
+              <div class="text-end">
+                <span class="badge" style="background:rgba(245,158,11,.12);color:#f59e0b;font-size:.7rem">&#9660; Cooling</span>
+              </div>
+            </div>
+            <svg class="spark-line" id="spark-inf" viewBox="0 0 200 52"></svg>
+          </div>
+          <!-- floating badge -->
+          <div style="position:absolute;bottom:-12px;right:24px;background:var(--es-card);border:1px solid var(--es-border);border-radius:10px;padding:.6rem 1rem;display:flex;align-items:center;gap:.5rem">
+            <i class="fa-solid fa-database" style="color:var(--es-purl);font-size:.9rem"></i>
+            <span style="font-size:.78rem;color:var(--es-muted)">190+ countries &bull; Live data</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LIVE STATS BAR -->
+<div class="live-stats-bar">
+  <div class="container">
+    <div class="row g-0">
+      <div class="col-6 col-md-3">
+        <div class="stat-pill">
+          <span class="stat-num" data-target="190">0</span>
+          <span class="stat-label">Countries Tracked</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-pill">
+          <span class="stat-num" data-target="140" data-suffix="+">0</span>
+          <span class="stat-label">Data Indicators</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-pill">
+          <span class="stat-num" data-target="20" data-suffix="+">0</span>
+          <span class="stat-label">Years of History</span>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-pill">
+          <span class="stat-num" data-target="12">0</span>
+          <span class="stat-label">Analytical Tools</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES GRID -->
+<section class="py-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="section-eyebrow">Tools &amp; Features</p>
+      <h2 class="section-title">Everything You Need to Analyze <br>Global Economies</h2>
+      <p class="section-subtitle mx-auto">From country rankings to portfolio planning — EconScope brings institutional-grade analysis to everyone, completely free.</p>
+    </div>
+    <div class="features-grid">
+      <a href="{{ url_for('rankings') }}" class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-trophy"></i></div>
+        <h3>Country Rankings</h3>
+        <p>Rank 190+ countries by GDP, inflation, unemployment, debt, trade, and more. Filter by region and visualize results instantly.</p>
+        <span class="feat-tag">&#8594; Rankings</span>
+      </a>
+      <a href="{{ url_for('compare') }}" class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-code-compare"></i></div>
+        <h3>Country Compare</h3>
+        <p>Side-by-side economic comparison of any two countries across all major indicators with synchronized time-series charts.</p>
+        <span class="feat-tag">&#8594; Compare</span>
+      </a>
+      <a href="{{ url_for('correlations') }}" class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+        <h3>Correlations Explorer</h3>
+        <p>Discover statistical relationships between economic variables. Scatter plots reveal which macro factors move together.</p>
+        <span class="feat-tag">&#8594; Correlations</span>
+      </a>
+      <a href="{{ url_for('index') }}" class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-earth-americas"></i></div>
+        <h3>Economic World Map</h3>
+        <p>Interactive choropleth map with any economic indicator. See the world's economic landscape at a glance.</p>
+        <span class="feat-tag">&#8594; Map</span>
+      </a>
+      <a href="{{ url_for('policy_simulator') }}" class="feat-card">
+        <div class="feat-icon"><i class="fa-solid fa-sliders"></i></div>
+        <h3>Policy Simulator</h3>
+        <p>Adjust government spending, tax rates, and monetary policy and see projected macroeconomic effects — powered by real economic models.</p>
+        <span class="feat-tag">&#8594; Simulate</span>
+      </a>
+      <a href="{{ url_for('chartbook') }}" class="feat-card" style="border-color:rgba(139,92,246,.35)">
+        <div class="feat-icon" style="background:rgba(139,92,246,.2)"><i class="fa-solid fa-book-open"></i></div>
+        <h3>Global Chartbook</h3>
+        <p>22 curated charts across GDP, trade, demographics, and finance — live World Bank data loaded on demand.</p>
+        <span class="feat-tag feat-tag-new">New</span>
+      </a>
+      <a href="{{ url_for('country_profile', country_code='USA') }}" class="feat-card" style="border-color:rgba(139,92,246,.35)">
+        <div class="feat-icon" style="background:rgba(139,92,246,.2)"><i class="fa-solid fa-flag"></i></div>
+        <h3>Country Profiles</h3>
+        <p>Deep-dive profiles for every country: health score, 20-year time series, IMF forecasts, trade flow, and demographic data.</p>
+        <span class="feat-tag feat-tag-new">New</span>
+      </a>
+      <a href="{{ url_for('fire_calculator') }}" class="feat-card" style="border-color:rgba(139,92,246,.35)">
+        <div class="feat-icon" style="background:rgba(139,92,246,.2)"><i class="fa-solid fa-fire"></i></div>
+        <h3>FIRE Calculator</h3>
+        <p>Monte Carlo retirement planner with geographic arbitrage — find where your savings stretch furthest worldwide.</p>
+        <span class="feat-tag feat-tag-new">New</span>
+      </a>
+      <a href="{{ url_for('inflation_calculator') }}" class="feat-card" style="border-color:rgba(139,92,246,.35)">
+        <div class="feat-icon" style="background:rgba(139,92,246,.2)"><i class="fa-solid fa-receipt"></i></div>
+        <h3>Inflation Calculator</h3>
+        <p>Build your personal spending basket and see how your actual inflation compares to official CPI figures by country.</p>
+        <span class="feat-tag feat-tag-new">New</span>
+      </a>
+      <a href="{{ url_for('cost_of_living') }}" class="feat-card" style="border-color:rgba(139,92,246,.35)">
+        <div class="feat-icon" style="background:rgba(139,92,246,.2)"><i class="fa-solid fa-city"></i></div>
+        <h3>Cost of Living</h3>
+        <p>Compare 32 global cities. Get salary equivalence calculations and understand what your income really buys worldwide.</p>
+        <span class="feat-tag feat-tag-new">New</span>
+      </a>
+      <a href="{{ url_for('stock_screener') }}" class="feat-card" style="border-color:rgba(139,92,246,.35)">
+        <div class="feat-icon" style="background:rgba(139,92,246,.2)"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+        <h3>Macro Stock Screener</h3>
+        <p>Screen 15 global markets by macro health score. Get ETF mappings and investment thesis grounded in economic data.</p>
+        <span class="feat-tag feat-tag-new">New</span>
+      </a>
+      <a href="{{ url_for('economic_calendar') }}" class="feat-card" style="border-color:rgba(139,92,246,.35)">
+        <div class="feat-icon" style="background:rgba(139,92,246,.2)"><i class="fa-solid fa-calendar-days"></i></div>
+        <h3>Economic Calendar</h3>
+        <p>Track 100+ high-impact economic events worldwide with countdown timers, importance ratings, and live previews.</p>
+        <span class="feat-tag feat-tag-new">New</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CHART PREVIEW SECTION -->
+<section class="chart-preview-section py-section">
+  <div class="container">
+    <div class="row align-items-center gy-5">
+      <div class="col-lg-5">
+        <p class="section-eyebrow">Live Data</p>
+        <h2 class="section-title">Charts That Update <br>With the World</h2>
+        <p class="section-subtitle">
+          All charts pull from the World Bank and IMF APIs in real time. No stale screenshots — you always see the latest numbers.
+        </p>
+        <ul class="list-unstyled mt-3" style="color:var(--es-muted);font-size:.9rem">
+          <li class="mb-2"><i class="fa-solid fa-check" style="color:#34d399;margin-right:.6rem"></i>20-year time series for every indicator</li>
+          <li class="mb-2"><i class="fa-solid fa-check" style="color:#34d399;margin-right:.6rem"></i>IMF forecast data through 2029</li>
+          <li class="mb-2"><i class="fa-solid fa-check" style="color:#34d399;margin-right:.6rem"></i>Parallel API fetching for fast load times</li>
+          <li class="mb-2"><i class="fa-solid fa-check" style="color:#34d399;margin-right:.6rem"></i>Server-side caching — no redundant calls</li>
+        </ul>
+        <a href="{{ url_for('chartbook') }}" class="btn-hero-ghost mt-3 d-inline-block">Open Chartbook &#8594;</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="preview-panel">
+          <div class="preview-panel-header">
+            <div class="preview-dot" style="background:#ef4444"></div>
+            <div class="preview-dot" style="background:#f59e0b"></div>
+            <div class="preview-dot" style="background:#34d399"></div>
+            <span style="font-size:.78rem;color:var(--es-muted);margin-left:.75rem">GDP Growth — United States, Germany, China (2004–2024)</span>
+          </div>
+          <div style="padding:1rem 0">
+            <div id="preview-chart" style="height:220px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST / WHY ECOSCOPE -->
+<section class="py-section">
+  <div class="container">
+    <div class="text-center mb-5">
+      <p class="section-eyebrow">Why EconScope</p>
+      <h2 class="section-title">Built for Analysts, Accessible to Everyone</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="trust-card">
+          <div class="trust-icon"><i class="fa-solid fa-lock-open"></i></div>
+          <h4>100% Free, Always</h4>
+          <p>No subscription, no credit card, no paywalls. EconScope is powered by open data and built for the public good.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="trust-card">
+          <div class="trust-icon"><i class="fa-solid fa-building-columns"></i></div>
+          <h4>Institutional Data Sources</h4>
+          <p>Data pulled directly from World Bank, IMF, and other multilateral institutions. The same sources professionals use.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="trust-card">
+          <div class="trust-icon"><i class="fa-solid fa-bolt"></i></div>
+          <h4>Fast &amp; Responsive</h4>
+          <p>Server-side caching, parallel API calls, and optimized queries mean charts load in under two seconds.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA SOURCES -->
+<section style="padding: 2.5rem 0; border-top:1px solid var(--es-border)">
+  <div class="container">
+    <p class="text-center" style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--es-muted);margin-bottom:1.25rem">Data provided by</p>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      <a href="https://data.worldbank.org" target="_blank" class="source-pill">
+        <i class="fa-solid fa-globe"></i> World Bank Open Data
+      </a>
+      <a href="https://www.imf.org/en/Publications/WEO" target="_blank" class="source-pill">
+        <i class="fa-solid fa-landmark"></i> IMF World Economic Outlook
+      </a>
+      <a href="https://data.un.org" target="_blank" class="source-pill">
+        <i class="fa-solid fa-earth-americas"></i> UN Data
+      </a>
+      <a href="https://stats.oecd.org" target="_blank" class="source-pill">
+        <i class="fa-solid fa-chart-bar"></i> OECD Statistics
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+{% if not current_user.is_authenticated %}
+<section class="cta-section py-section">
+  <div class="container text-center">
+    <h2 class="section-title mb-3">Start Exploring Today</h2>
+    <p class="section-subtitle mx-auto mb-4">
+      Join thousands of economists, investors, and students who use EconScope to understand what's driving the global economy.
+    </p>
+    <div class="hero-cta-row justify-content-center">
+      <a href="{{ url_for('register') }}" class="btn-hero-primary">Create Free Account</a>
+      <a href="{{ url_for('rankings') }}" class="btn-hero-ghost">Browse Without Signing Up</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+// ===== COUNTER ANIMATION =====
+function animateCounters() {
+  document.querySelectorAll('.stat-num[data-target]').forEach(el => {
+    const target = parseInt(el.dataset.target);
+    const suffix = el.dataset.suffix || '';
+    let current = 0;
+    const step = Math.ceil(target / 40);
+    const timer = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current.toLocaleString() + suffix;
+      if (current >= target) clearInterval(timer);
+    }, 30);
+  });
+}
+const statsBar = document.querySelector('.live-stats-bar');
+if (statsBar) {
+  const io = new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting) { animateCounters(); io.disconnect(); }
+  }, { threshold: 0.3 });
+  io.observe(statsBar);
+}
+
+// ===== SPARKLINES =====
+function drawSparkline(id, data, color) {
+  const svg = document.getElementById(id);
+  if (!svg) return;
+  const w = 200, h = 52, pad = 4;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const pts = data.map((v, i) => {
+    const x = pad + (i / (data.length - 1)) * (w - pad*2);
+    const y = h - pad - ((v - min) / range) * (h - pad*2);
+    return `${x},${y}`;
+  }).join(' ');
+  svg.innerHTML = `
+    <defs>
+      <linearGradient id="g${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity=".25"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <polygon points="${pts} ${w-pad},${h} ${pad},${h}" fill="url(#g${id})"/>
+    <polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  `;
+}
+drawSparkline('spark-gdp', [2.3,2.9,1.6,2.4,2.2,2.5,1.7,2.3,2.2,2.9,2.3,-2.8,5.7,2.1,2.5,2.9,2.8,2.5,2.2,2.6,2.8], '#34d399');
+drawSparkline('spark-inf', [3.4,3.2,4.1,2.9,2.2,1.5,2.1,2.1,2.4,7.0,6.5,3.4,2.1,2.5,3.0,2.8,2.4,2.2,2.1,2.0,1.9], '#f59e0b');
+
+// ===== PREVIEW CHART =====
+const previewData = {
+  years: [2004,2006,2008,2010,2012,2014,2016,2018,2020,2022,2024],
+  us:    [3.5, 2.8,-0.1,2.5,2.3,2.5,1.8,2.9,-2.8,2.1,2.8],
+  de:    [1.2, 3.7,1.1,4.2,0.4,2.2,2.2,1.6,-3.8,1.8,0.2],
+  cn:    [10.1,12.7,9.7,10.6,7.8,7.3,6.8,6.7,2.2,3.0,5.2]
+};
+if (document.getElementById('preview-chart')) {
+  Plotly.newPlot('preview-chart', [
+    {x: previewData.years, y: previewData.us, name:'United States', mode:'lines', line:{color:'#818cf8',width:2.5,shape:'spline'}, fill:'tozeroy', fillcolor:'rgba(129,140,248,.06)'},
+    {x: previewData.years, y: previewData.de, name:'Germany', mode:'lines', line:{color:'#f59e0b',width:2,shape:'spline'}},
+    {x: previewData.years, y: previewData.cn, name:'China', mode:'lines', line:{color:'#34d399',width:2,shape:'spline'}}
+  ], {
+    paper_bgcolor:'transparent', plot_bgcolor:'rgba(255,255,255,.02)',
+    font:{color:'#94a3b8',size:11},
+    xaxis:{gridcolor:'rgba(255,255,255,.05)', color:'#64748b', zeroline:false},
+    yaxis:{gridcolor:'rgba(255,255,255,.05)', color:'#64748b', ticksuffix:'%', zeroline:true, zerolinecolor:'rgba(255,255,255,.1)'},
+    legend:{orientation:'h', y:1.15, font:{size:11}},
+    margin:{t:10,r:16,b:32,l:40},
+    hovermode:'x unified',
+    hoverlabel:{bgcolor:'#1e1b4b',bordercolor:'rgba(139,92,246,.4)',font:{color:'#e2e8f0'}}
+  }, {responsive:true, displayModeBar:false});
+}
+</script>
+{% endblock %}

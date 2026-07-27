@@ -1,0 +1,360 @@
+{% extends "layout.html" %}
+
+{% block title %}Paper Trading Simulator{% endblock %}
+
+{% block styles %}
+<style>
+.cursor-pointer {
+    cursor: pointer;
+}
+.cursor-pointer:hover {
+    color: #2962FF;
+    text-decoration: underline;
+}
+
+/* === EconScope Design System Overrides === */
+.portfolio-dashboard-container { max-width: 1200px; margin: 0 auto; padding: 2rem 1rem 3rem; }
+.portfolio-dashboard-container h1 { font-size: 1.75rem; font-weight: 800; color: var(--es-txt); }
+.portfolio-dashboard-container p.text-light { color: var(--es-muted) !important; }
+/* KPI cards */
+.card.bg-dark {
+  background: var(--es-card) !important;
+  border: 1px solid var(--es-border) !important;
+  border-radius: 14px !important;
+}
+.card.bg-dark .card-body h5.card-title {
+  font-size: .72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .07em; color: var(--es-muted) !important; margin-bottom: .4rem;
+}
+.card.bg-dark .card-body h3 { font-size: 1.75rem; font-weight: 800; color: var(--es-txt); }
+.card-header.bg-dark { background: rgba(255,255,255,.03) !important; border-bottom: 1px solid var(--es-border) !important; color: var(--es-txt) !important; border-radius: 14px 14px 0 0 !important; }
+.card-header.bg-dark h5 { color: var(--es-txt) !important; font-weight: 700; font-size: .9rem; }
+/* Buttons */
+.btn-primary { background: linear-gradient(135deg,#7c3aed,#6d28d9) !important; border-color: transparent !important; border-radius: 8px; font-weight: 600; }
+.btn-success { background: rgba(52,211,153,.15) !important; border-color: rgba(52,211,153,.3) !important; color: #34d399 !important; border-radius: 8px; font-weight: 600; }
+.btn-danger { background: rgba(239,68,68,.12) !important; border-color: rgba(239,68,68,.3) !important; color: #ef4444 !important; border-radius: 8px; font-weight: 600; }
+.btn-secondary { background: rgba(100,116,139,.15) !important; border-color: rgba(100,116,139,.3) !important; color: #94a3b8 !important; border-radius: 8px; font-weight: 600; }
+/* Tables */
+.table { color: var(--es-muted) !important; border-color: var(--es-border) !important; }
+.table thead th { color: var(--es-muted) !important; border-color: var(--es-border) !important; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; }
+.table tbody td { border-color: rgba(255,255,255,.05) !important; }
+.table-dark, .table-dark th, .table-dark td { background: transparent !important; }
+/* Alerts */
+.alert-success { background: rgba(52,211,153,.08) !important; border-color: rgba(52,211,153,.25) !important; color: #34d399 !important; border-radius: 10px; }
+.alert-danger { background: rgba(239,68,68,.08) !important; border-color: rgba(239,68,68,.25) !important; color: #ef4444 !important; border-radius: 10px; }
+.alert-info { background: rgba(129,140,248,.08) !important; border-color: rgba(129,140,248,.25) !important; color: #818cf8 !important; border-radius: 10px; }
+/* Forms */
+.form-control, .form-select { background: rgba(255,255,255,.04) !important; border-color: var(--es-border) !important; color: var(--es-txt) !important; border-radius: 8px !important; }
+.form-control:focus, .form-select:focus { border-color: rgba(139,92,246,.5) !important; box-shadow: 0 0 0 3px rgba(139,92,246,.1) !important; }
+.form-label { font-size: .78rem; font-weight: 600; color: var(--es-muted); }
+/* Input group */
+.input-group-text { background: rgba(255,255,255,.04) !important; border-color: var(--es-border) !important; color: var(--es-muted) !important; }
+/* Text colors */
+.text-success { color: #34d399 !important; }
+.text-danger { color: #ef4444 !important; }
+.text-muted { color: #64748b !important; }
+.text-light { color: #94a3b8 !important; }
+/* Modal */
+.modal-content { background: #12122a !important; border: 1px solid rgba(139,92,246,.2) !important; border-radius: 16px !important; }
+.modal-header { border-color: var(--es-border) !important; }
+.modal-footer { border-color: var(--es-border) !important; }
+.modal-title { color: var(--es-txt) !important; font-weight: 700; }
+.modal-body { color: var(--es-muted) !important; }
+.btn-close { filter: invert(1); }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="portfolio-dashboard-container">
+    <div class="row mb-4">
+    
+    <div class="text-center mb-4">
+        <h1 class="text-light">Paper Trading Simulator</h1>
+        <p class="text-light">Practice your trading strategies with a virtual portfolio.</p>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card bg-dark text-light mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Portfolio Value</h5>
+                    <h3>${{ '%.2f'|format(portfolio.total_value) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark text-light mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Available Cash</h5>
+                    <h3>${{ '%.2f'|format(portfolio.cash) }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark text-light mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Total Gain/Loss</h5>
+                    {% set total_gain_loss = portfolio.total_gain_loss %}
+                    <h3 class="{{ 'text-success' if total_gain_loss >= 0 else 'text-danger' }}">
+                        ${{ '%.2f'|format(total_gain_loss) }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark text-light mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">Gain/Loss (%)</h5>
+                    {% set total_gain_loss_percent = portfolio.total_gain_loss_percentage %}
+                    <h3 class="{{ 'text-success' if total_gain_loss_percent >= 0 else 'text-danger' }}">
+                        {{ '%.2f'|format(total_gain_loss_percent) }}%
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark text-light">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="card-title mb-0">Your Paper Holdings</h5>
+                        <div>
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#buyStockModal">
+                                <i class="fas fa-plus"></i> Buy Stock
+                            </button>
+                            <button class="btn btn-primary ms-2" data-bs-toggle="modal" data-bs-target="#buyCryptoModal">
+                                <i class="fas fa-plus"></i> Buy Crypto
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-lg-8">
+                            {% if portfolio.holdings.count() > 0 %}
+                            <div class="table-responsive">
+                                <table class="table table-dark table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Symbol</th>
+                                            <th>Type</th>
+                                            <th>Shares/Amount</th>
+                                            <th>Avg. Purchase Price</th>
+                                            <th>Current Price</th>
+                                            <th>Current Value</th>
+                                            <th>Gain/Loss ($)</th>
+                                            <th>Gain/Loss (%)</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for holding in portfolio.holdings %}
+                                        <tr>
+                                            <td>
+                                                <a href="{{ url_for('advanced_chart', symbol=holding.symbol) }}" class="text-light">
+                                                    {{ holding.symbol }}
+                                                    <i class="fas fa-chart-line ms-1"></i>
+                                                </a>
+                                            </td>
+                                            <td>{{ 'Crypto' if holding.is_crypto else 'Stock' }}</td>
+                                            <td>{{ '%.8f'|format(holding.shares) if holding.is_crypto else '%.2f'|format(holding.shares) }}</td>
+                                            <td>${{ '%.2f'|format(holding.purchase_price) }}</td>
+                                            <td>${{ '%.2f'|format(holding.current_price) }}</td>
+                                            <td>${{ '%.2f'|format(holding.current_value) }}</td>
+                                            <td class="{{ 'text-success' if holding.gain_loss >= 0 else 'text-danger' }}">
+                                                ${{ '%.2f'|format(holding.gain_loss) }}
+                                            </td>
+                                            <td class="{{ 'text-success' if holding.gain_loss_percentage >= 0 else 'text-danger' }}">
+                                                {{ '%.2f'|format(holding.gain_loss_percentage) }}%
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-sm btn-outline-warning"
+                                                    data-holding-id="{{ holding.id }}"
+                                                    data-holding-symbol="{{ holding.symbol }}"
+                                                    data-holding-shares="{{ holding.shares }}"
+                                                    onclick="showSellModal(this.dataset.holdingId, this.dataset.holdingSymbol, this.dataset.holdingShares)">
+                                                    Sell
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            {% else %}
+                            <p class="text-muted">You have no holdings yet. Start by buying a stock or cryptocurrency!</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-lg-4">
+                            <h5>Portfolio Allocation</h5>
+                            <div id="portfolio-allocation-graph" style="height: 400px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% set holdings_data = [] %}
+{% for holding in portfolio.holdings %}
+    {% do holdings_data.append(serialize_holding(holding)) %}
+{% endfor %}
+<script id="holdings-data" type="application/json">
+    {{ holdings_data|tojson|safe }}
+</script>
+
+{% include 'simulator_modals.html' %}
+
+<div class="modal fade" id="sellHoldingModal" tabindex="-1" aria-labelledby="sellHoldingModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content bg-dark text-light">
+            <form action="{{ url_for('paper_sell') }}" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="sellHoldingModalLabel">Sell Asset</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="holding_id" id="sellHoldingId">
+                    <p>Selling <strong id="sellSymbol"></strong></p>
+                    <div class="mb-3">
+                        <label for="sellPercentage" class="form-label">Percentage to Sell</label>
+                        <input type="range" class="form-range" id="sellPercentage" name="percentage" min="0" max="100" step="1" value="0">
+                        <div class="d-flex justify-content-between">
+                            <span>0%</span>
+                            <span id="sellPercentageValue">0%</span>
+                            <span>100%</span>
+                        </div>
+                        <p id="sellAmountInfo"></p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger">Sell</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="col-12">
+    <div class="card bg-dark text-light">
+        <div class="card-body">
+            {% if current_user_rank != -1 %}
+                <p class="lead">Your Current Rank: <span class="badge bg-primary rounded-pill fs-6">{{ current_user_rank }}</span></p>
+            {% endif %}
+            <h5 class="card-title mb-3"><i class="fas fa-trophy me-2 text-warning"></i>EconLeague: Current Leader</h5>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th scope="col">Rank</th>
+                            <th scope="col">Trader</th>
+                            <th scope="col">Portfolio Value</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for entry in leaderboard %}
+                        <tr class="{% if entry.user_id == current_user.id %}table-primary{% endif %}">
+                            <th scope="row">{{ loop.index }}</th>
+                            <td><i class="fas fa-user-circle me-2"></i>{{ entry.username }}</td>
+                            <td>${{ '%.2f'|format(entry.value) }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="3" class="text-center">No traders on the leaderboard yet.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+function showSellModal(holdingId, symbol, maxShares) {
+    document.getElementById('sellHoldingId').value = holdingId;
+    document.getElementById('sellSymbol').innerText = symbol;
+    
+    const percentageInput = document.getElementById('sellPercentage');
+    const amountInfo = document.getElementById('sellAmountInfo');
+
+    function updateSellAmount() {
+        let percentage = parseFloat(percentageInput.value);
+        if (isNaN(percentage) || percentage < 0) percentage = 0;
+        if (percentage > 100) percentage = 100;
+        
+        const sharesToSell = (maxShares * (percentage / 100)).toFixed(8);
+        amountInfo.textContent = `This will sell approximately ${parseFloat(sharesToSell)} shares.`;
+    }
+
+    percentageInput.oninput = updateSellAmount;
+    updateSellAmount(); 
+
+    const modal = new bootstrap.Modal(document.getElementById('sellHoldingModal'));
+    modal.show();
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    
+    const holdingsDataElement = document.getElementById('holdings-data');
+    if (!holdingsDataElement) return;
+
+    const holdings = JSON.parse(holdingsDataElement.textContent);
+    const symbols = holdings.map(h => h.symbol);
+    const values = holdings.map(h => h.current_value);
+
+    const allocationData = [{
+        type: 'pie',
+        labels: symbols,
+        values: values,
+        textinfo: 'label+percent',
+        hoverinfo: 'label+value+percent',
+        textposition: 'inside',
+        insidetextorientation: 'radial',
+        marker: {
+            colors: [
+                '#FF6B6B', '#4ECDC4', '#45B7D1', '#96CEB4', 
+                '#FFEEAD', '#D4A5A5', '#9B59B6', '#3498DB',
+                '#E67E22', '#2ECC71'
+            ]
+        },
+        hole: 0.4
+    }];
+
+    const allocationLayout = {
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { 
+            color: 'white',
+            family: 'Arial, sans-serif'
+        },
+        margin: { t: 20, b: 20, l: 20, r: 20 },
+        showlegend: false
+    };
+
+    if (document.getElementById('portfolio-allocation-graph') && holdings.length > 0) {
+        Plotly.newPlot(
+            'portfolio-allocation-graph',
+            allocationData,
+            allocationLayout,
+            { responsive: true, displayModeBar: false }
+        );
+    }
+
+    window.addEventListener('resize', () => {
+        const graph = document.getElementById('portfolio-allocation-graph');
+        if (graph) {
+            Plotly.Plots.resize(graph);
+        }
+    });
+});
+</script>
+{% endblock %} 

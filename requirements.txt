@@ -1,0 +1,35 @@
+# Web framework
+Flask==3.1.3
+Werkzeug==3.1.8
+Jinja2==3.1.6
+Flask-SQLAlchemy==3.1.1
+Flask-Login==0.6.3
+Flask-WTF==1.3.0
+WTForms==3.2.2
+Flask-Migrate==4.1.0
+Flask-Caching==2.4.1
+email-validator==2.2.0
+python-dotenv==1.0.1
+
+# Database
+SQLAlchemy==2.0.51
+psycopg2-binary==2.9.10
+
+# Serving
+gunicorn==23.0.0
+gevent==24.11.1
+
+# Data and modelling
+numpy==2.2.6
+pandas==2.3.3
+scikit-learn==1.7.2
+
+# External data
+requests==2.34.2
+urllib3==2.7.0
+yfinance==0.2.51
+pycountry==26.2.16
+
+# Scheduling and diagnostics
+APScheduler==3.11.3
+psutil==7.2.2

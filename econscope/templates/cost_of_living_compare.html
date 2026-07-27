@@ -1,0 +1,179 @@
+{% extends 'layout.html' %}
+
+{% block styles %}
+<style>
+:root{--bg:#0d0d1a;--card:#12122a;--border:rgba(139,92,246,.2);--pur:#8b5cf6;--purl:#a78bfa;--purdim:rgba(139,92,246,.12);--txt:#e2e8f0;--muted:#94a3b8;--green:#10b981;--red:#ef4444;--yel:#f59e0b;}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;}
+.hero{background:linear-gradient(135deg,#0d0d1a 0%,#1a0a2e 50%,#0d0d1a 100%);border-bottom:1px solid var(--border);padding:2.5rem 0 1.5rem;text-align:center;}
+.hero h1{font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:.4rem;}
+.hero h1 span{color:var(--purl);}
+.card-g{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;}
+.sec-lbl{font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--purl);margin-bottom:.9rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+select.fsel,input.finp{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--txt);border-radius:9px;padding:.5rem .85rem;font-size:.88rem;width:100%;transition:border-color .2s;}
+select.fsel:focus,input.finp:focus{outline:none;border-color:var(--pur);}
+select.fsel option{background:#1a1a35;}
+.btn-go{background:linear-gradient(135deg,#7c3aed,#8b5cf6);border:none;color:#fff;font-weight:700;font-size:.95rem;padding:.8rem 1.8rem;border-radius:11px;width:100%;cursor:pointer;transition:all .2s;}
+.btn-go:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(139,92,246,.32);}
+.res-big{text-align:center;padding:1.75rem;background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(167,139,250,.05));border-radius:14px;border:1px solid rgba(139,92,246,.4);margin-bottom:1.25rem;}
+.big-n{font-size:2.6rem;font-weight:800;color:var(--purl);line-height:1;}
+.big-l{font-size:.82rem;color:var(--muted);margin-top:.2rem;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:1.25rem;}
+.sc{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:.9rem;text-align:center;}
+.sc .v{font-size:1.35rem;font-weight:700;color:var(--purl);}
+.sc .l{font-size:.7rem;color:var(--muted);margin-top:.15rem;}
+.tab-nav{display:flex;gap:.5rem;margin-bottom:1.5rem;}
+.tab-nav a{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);padding:.45rem 1.2rem;border-radius:8px;font-size:.85rem;text-decoration:none;transition:all .2s;}
+.tab-nav a.act{background:var(--purdim);border-color:var(--pur);color:var(--purl);font-weight:600;}
+.breakdown-row{display:flex;align-items:center;justify-content:space-between;padding:.6rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.breakdown-row:last-child{border-bottom:none;}
+#results-panel{display:none;}
+#placeholder{text-align:center;padding:3.5rem 2rem;color:var(--muted);}
+#placeholder .icon{font-size:2.5rem;margin-bottom:.8rem;opacity:.35;}
+.src-note{font-size:.75rem;color:#64748b;line-height:1.6;}
+.src-note a{color:var(--purl);}
+</style>
+{% endblock %}
+
+{% block main %}
+<section class='hero'>
+  <div class='container'>
+    <h1>Salary <span>Equivalence</span></h1>
+    <p style='color:#94a3b8;font-size:1rem;max-width:600px;margin:.4rem auto 0;'>What would you need to earn in another country to buy the same basket of goods and services?</p>
+  </div>
+</section>
+
+<div class='container py-4'>
+  <div class='tab-nav'>
+    <a href='/cost-of-living'><i class="fa-solid fa-globe" style="margin-right:.35rem"></i> Country Price Levels</a>
+    <a href='/cost-of-living/compare' class='act'>&#x2194; Salary Equivalence</a>
+  </div>
+
+  <div class='row g-4'>
+    <div class='col-lg-4'>
+      <div class='card-g mb-3'>
+        <div class='sec-lbl'>Where you are now</div>
+        <div class='mb-3'>
+          <label style='font-size:.78rem;color:var(--muted);margin-bottom:.3rem;display:block;'>Country</label>
+          <select class='fsel' id='c-from'></select>
+        </div>
+        <div class='mb-3'>
+          <label style='font-size:.78rem;color:var(--muted);margin-bottom:.3rem;display:block;'>Gross annual salary (USD)</label>
+          <input type='number' class='finp' id='salary-from' value='80000' min='1000' step='1000'>
+        </div>
+      </div>
+      <div class='card-g mb-3'>
+        <div class='sec-lbl'>Where you are going</div>
+        <div class='mb-3'>
+          <label style='font-size:.78rem;color:var(--muted);margin-bottom:.3rem;display:block;'>Country</label>
+          <select class='fsel' id='c-to'></select>
+        </div>
+      </div>
+      <button class='btn-go' onclick='compare()'>&#x2194; Compare</button>
+      <div class='card-g' style='margin-top:1rem;'>
+        <div class='sec-lbl'>What this does and does not include</div>
+        <div class='src-note'>
+          <p>The conversion uses the ratio of national price levels, computed from World Bank consumption PPP conversion factors and official exchange rates.</p>
+          <p style='margin-top:.5rem;'><strong>It does not model taxes</strong>, social contributions, healthcare, tuition, visa costs or housing markets, all of which can matter more than the price level itself. Figures are gross.</p>
+          <p style='margin-top:.5rem;'>National averages only. Living in a capital city typically costs well above the national figure.</p>
+          <p style='margin-top:.5rem;'>Source: World Bank, licensed <a href='https://datacatalog.worldbank.org/public-licenses' target='_blank' rel='noopener'>CC BY 4.0</a>.</p>
+        </div>
+      </div>
+    </div>
+    <div class='col-lg-8'>
+      <div id='placeholder'><div class='icon'>&#x2194;</div><h5 style='color:var(--txt);'>Pick two countries to compare</h5><p style='font-size:.88rem;'>Loading World Bank price level data&hellip;</p></div>
+      <div id='results-panel'>
+        <div class='res-big mb-3'>
+          <div style='font-size:.78rem;color:var(--muted);margin-bottom:.5rem;'>To buy the same basket in <b id='r-toname' style='color:var(--purl);'></b> you would need</div>
+          <div class='big-n' id='r-equiv'>-</div>
+          <div class='big-l'>Gross annual salary, USD</div>
+          <div id='r-summary' style='color:var(--muted);font-size:.82rem;margin-top:.7rem;'></div>
+        </div>
+        <div class='sg'>
+          <div class='sc'><div class='v' id='r-diff'>-</div><div class='l'>Difference</div></div>
+          <div class='sc'><div class='v' id='r-ratio'>-</div><div class='l'>Price level ratio</div></div>
+        </div>
+        <div class='card-g mb-3'>
+          <div class='sec-lbl'>Underlying figures</div>
+          <div id='breakdown'></div>
+        </div>
+        <div class='card-g'>
+          <div id='chart-compare' style='height:280px;'></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src='https://cdn.plot.ly/plotly-2.26.0.min.js'></script>
+<script>
+var BY_CODE={};
+
+function opt(sel,c,selected){
+  var o=document.createElement('option');
+  o.value=c.country_code;o.textContent=c.country;
+  if(selected)o.selected=true;
+  sel.appendChild(o);
+}
+
+function compare(){
+  var a=BY_CODE[document.getElementById('c-from').value];
+  var b=BY_CODE[document.getElementById('c-to').value];
+  var salary=+document.getElementById('salary-from').value;
+  if(!a||!b||!salary)return;
+
+  var ratio=b.price_level_index/a.price_level_index;
+  var equiv=Math.round(salary*ratio);
+  var diff=equiv-salary;
+
+  document.getElementById('r-toname').textContent=b.country;
+  document.getElementById('r-equiv').textContent='$'+equiv.toLocaleString();
+  document.getElementById('r-diff').textContent=(diff>=0?'+$':'-$')+Math.abs(diff).toLocaleString();
+  document.getElementById('r-diff').style.color=diff>=0?'var(--red)':'var(--green)';
+  document.getElementById('r-ratio').textContent=ratio.toFixed(2)+'x';
+  document.getElementById('r-summary').textContent=
+    'Prices in '+b.country+' are on average '+
+    (ratio>=1?((ratio-1)*100).toFixed(0)+'% higher':((1-ratio)*100).toFixed(0)+'% lower')+
+    ' than in '+a.country+'.';
+
+  var rows=[
+    ['Price level index (USA = 100)',a.price_level_index.toFixed(1),b.price_level_index.toFixed(1),a.data_year+' / '+b.data_year],
+    ['Purchasing power index (USA = 100)',a.purchasing_power_index===null?'—':a.purchasing_power_index.toFixed(1),b.purchasing_power_index===null?'—':b.purchasing_power_index.toFixed(1),(a.gni_year||'—')+' / '+(b.gni_year||'—')],
+    ['GNI per capita, PPP',a.gni_per_capita_ppp?'$'+a.gni_per_capita_ppp.toLocaleString():'—',b.gni_per_capita_ppp?'$'+b.gni_per_capita_ppp.toLocaleString():'—',(a.gni_year||'—')+' / '+(b.gni_year||'—')]
+  ];
+  document.getElementById('breakdown').innerHTML=rows.map(function(r){
+    return '<div class="breakdown-row"><span style="font-size:.85rem;">'+r[0]+'</span>'+
+      '<div class="d-flex align-items-center gap-3">'+
+      '<span style="font-size:.82rem;color:var(--muted);">'+a.country_code+': '+r[1]+'</span>'+
+      '<span style="font-size:.82rem;color:var(--muted);">'+b.country_code+': '+r[2]+'</span>'+
+      '<span style="font-size:.72rem;color:#64748b;">'+r[3]+'</span></div></div>';
+  }).join('');
+
+  Plotly.newPlot('chart-compare',[
+    {x:['Price level','Purchasing power'],y:[a.price_level_index,a.purchasing_power_index],name:a.country,type:'bar',marker:{color:'rgba(139,92,246,.7)'}},
+    {x:['Price level','Purchasing power'],y:[b.price_level_index,b.purchasing_power_index],name:b.country,type:'bar',marker:{color:'rgba(167,139,250,.7)'}}
+  ],{paper_bgcolor:'transparent',plot_bgcolor:'rgba(255,255,255,.02)',font:{color:'#94a3b8',size:11},margin:{t:20,r:20,b:45,l:65},barmode:'group',xaxis:{gridcolor:'rgba(255,255,255,.06)'},yaxis:{gridcolor:'rgba(255,255,255,.06)',title:'Index, USA = 100'},showlegend:true,legend:{bgcolor:'transparent'}},{responsive:true,displayModeBar:false});
+
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('results-panel').style.display='block';
+}
+
+fetch('/api/price-levels').then(function(r){return r.json();}).then(function(d){
+  if(d.error){
+    document.querySelector('#placeholder p').textContent=d.error;
+    return;
+  }
+  var list=d.countries.slice().sort(function(x,y){return x.country.localeCompare(y.country);});
+  var selFrom=document.getElementById('c-from'),selTo=document.getElementById('c-to');
+  list.forEach(function(c){
+    BY_CODE[c.country_code]=c;
+    opt(selFrom,c,c.country_code==='USA');
+    opt(selTo,c,c.country_code==='DEU');
+  });
+  document.querySelector('#placeholder p').textContent='Pick two countries and enter a salary, then press Compare.';
+}).catch(function(){
+  document.querySelector('#placeholder p').textContent='Could not load price level data.';
+});
+</script>
+{% endblock %}

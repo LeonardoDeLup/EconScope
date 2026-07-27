@@ -1,0 +1,213 @@
+{% extends 'layout.html' %}
+
+{% block styles %}
+<style>
+:root{--bg:#0d0d1a;--card:#12122a;--border:rgba(139,92,246,.2);--pur:#8b5cf6;--purl:#a78bfa;--purdim:rgba(139,92,246,.12);--txt:#e2e8f0;--muted:#94a3b8;--red:#ef4444;--green:#10b981;--yel:#f59e0b;}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;}
+.hero{background:linear-gradient(135deg,#0d0d1a 0%,#1a0a2e 50%,#0d0d1a 100%);border-bottom:1px solid var(--border);padding:2.5rem 0 1.5rem;text-align:center;}
+.hero h1{font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:.4rem;}
+.hero h1 span{color:var(--purl);}
+.card-g{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;transition:border-color .2s;}
+.sec-lbl{font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--purl);margin-bottom:.9rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+select.fsel,input.finp{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--txt);border-radius:9px;padding:.5rem .85rem;font-size:.88rem;width:100%;transition:border-color .2s;}
+select.fsel:focus,input.finp:focus{outline:none;border-color:var(--pur);background:rgba(139,92,246,.06);}
+select.fsel option{background:#1a1a35;}
+.ig-lbl{font-size:.78rem;color:var(--muted);margin-bottom:.3rem;display:flex;justify-content:space-between;}
+.iv{color:var(--purl);font-weight:600;}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:5px;background:rgba(139,92,246,.18);border-radius:3px;cursor:pointer;margin:6px 0;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--pur);border:2px solid #fff;cursor:pointer;}
+.btn-calc{background:linear-gradient(135deg,#7c3aed,#8b5cf6);border:none;color:#fff;font-weight:700;font-size:.95rem;padding:.8rem 1.8rem;border-radius:11px;width:100%;cursor:pointer;transition:all .2s;}
+.btn-calc:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(139,92,246,.32);}
+.res-big{text-align:center;padding:1.75rem;background:linear-gradient(135deg,rgba(139,92,246,.1),rgba(167,139,250,.05));border-radius:14px;border:1px solid rgba(139,92,246,.4);margin-bottom:1.25rem;}
+.big-n{font-size:2.4rem;font-weight:800;color:var(--purl);line-height:1;}
+.big-l{font-size:.82rem;color:var(--muted);margin-top:.2rem;}
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;margin-bottom:1.25rem;}
+.sc{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:11px;padding:.9rem;text-align:center;}
+.sc .v{font-size:1.35rem;font-weight:700;color:var(--purl);}
+.sc .l{font-size:.7rem;color:var(--muted);margin-top:.15rem;}
+.cat-row{display:flex;align-items:center;justify-content:space-between;padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.cat-row:last-child{border-bottom:none;}
+.cat-bar-bg{background:rgba(255,255,255,.05);border-radius:4px;height:6px;flex:1;margin:0 .9rem;}
+.cat-bar-fill{height:100%;border-radius:4px;background:var(--pur);}
+#results-panel{display:none;}
+#placeholder{text-align:center;padding:3.5rem 2rem;color:var(--muted);}
+#placeholder .icon{font-size:2.5rem;margin-bottom:.8rem;opacity:.35;}
+</style>
+{% endblock %}
+
+{% block main %}
+<section class='hero'>
+  <div class='container'>
+    <h1>Personal <span>Inflation</span> Calculator</h1>
+    <p style='color:#94a3b8;font-size:1rem;max-width:540px;margin:.4rem auto 0;'>Official CPI measures everybody &mdash; this tool measures <em>you</em>. Adjust your spending basket to see your personal inflation rate.</p>
+  </div>
+</section>
+
+<div class='container py-4'>
+  <div class='row g-4'>
+    <div class='col-lg-5'>
+      <div class='card-g mb-3'>
+        <div class='sec-lbl'>Settings</div>
+        <div class='mb-3'>
+          <label class='ig-lbl'>Country</label>
+          <select class='fsel' id='country'>
+            <option value='US'>United States</option>
+            <option value='GB'>United Kingdom</option>
+            <option value='DE'>Germany</option>
+            <option value='FR'>France</option>
+            <option value='JP'>Japan</option>
+            <option value='BR'>Brazil</option>
+            <option value='IN'>India</option>
+            <option value='CA'>Canada</option>
+            <option value='AU'>Australia</option>
+          </select>
+        </div>
+        <div class='row g-2'>
+          <div class='col-6'>
+            <label class='ig-lbl'>From Year</label>
+            <select class='fsel' id='yr-from'>{% for y in range(current_year - 20, current_year) %}<option value='{{ y }}' {% if y == current_year - 5 %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+          </div>
+          <div class='col-6'>
+            <label class='ig-lbl'>To Year</label>
+            <select class='fsel' id='yr-to'>{% for y in range(current_year - 19, current_year + 1) %}<option value='{{ y }}' {% if y == current_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select>
+          </div>
+        </div>
+        <div class='mb-2 mt-3'>
+          <label class='ig-lbl'>Amount <span class='iv' id='d-amount'>$1,000</span></label>
+          <input type='range' id='sl-amount' min='100' max='100000' step='100' value='1000' oninput="document.getElementById('d-amount').textContent='$'+Number(this.value).toLocaleString()">
+        </div>
+      </div>
+      <div class='card-g mb-3'>
+        <div class='sec-lbl'>Your Spending Basket</div>
+        <p style='font-size:.78rem;color:var(--muted);margin-bottom:1rem;'>Adjust sliders to match your actual spending. Weights auto-normalize to 100%.</p>
+        <div class='mb-2'><div class='ig-lbl'>Housing &amp; Rent <span class='iv' id='d-housing'>30%</span></div><input type='range' id='sl-housing' min='0' max='70' value='30' oninput='updateWeights()'></div>
+        <div class='mb-2'><div class='ig-lbl'>Food &amp; Groceries <span class='iv' id='d-food'>15%</span></div><input type='range' id='sl-food' min='0' max='50' value='15' oninput='updateWeights()'></div>
+        <div class='mb-2'><div class='ig-lbl'>Transport <span class='iv' id='d-transport'>12%</span></div><input type='range' id='sl-transport' min='0' max='40' value='12' oninput='updateWeights()'></div>
+        <div class='mb-2'><div class='ig-lbl'>Energy &amp; Utilities <span class='iv' id='d-energy'>8%</span></div><input type='range' id='sl-energy' min='0' max='30' value='8' oninput='updateWeights()'></div>
+        <div class='mb-2'><div class='ig-lbl'>Healthcare <span class='iv' id='d-health'>10%</span></div><input type='range' id='sl-health' min='0' max='30' value='10' oninput='updateWeights()'></div>
+        <div class='mb-2'><div class='ig-lbl'>Education <span class='iv' id='d-edu'>5%</span></div><input type='range' id='sl-edu' min='0' max='30' value='5' oninput='updateWeights()'></div>
+        <div class='mb-2'><div class='ig-lbl'>Recreation &amp; Entertainment <span class='iv' id='d-rec'>10%</span></div><input type='range' id='sl-rec' min='0' max='30' value='10' oninput='updateWeights()'></div>
+        <div class='mb-2'><div class='ig-lbl'>Clothing <span class='iv' id='d-cloth'>5%</span></div><input type='range' id='sl-cloth' min='0' max='20' value='5' oninput='updateWeights()'></div>
+        <div class='mb-2'><div class='ig-lbl'>Other <span class='iv' id='d-other'>5%</span></div><input type='range' id='sl-other' min='0' max='30' value='5' oninput='updateWeights()'></div>
+        <div style='margin-top:1rem;padding:.6rem;background:rgba(255,255,255,.04);border-radius:8px;text-align:center;font-size:.78rem;color:var(--muted);'>Total weight: <b id='total-weight' style='color:var(--purl);'>100%</b></div>
+      </div>
+      <button class='btn-calc' onclick='calcInflation()'><i class="fa-solid fa-chart-column" style="margin-right:.4rem"></i> Calculate My Inflation</button>
+    </div>
+
+    <div class='col-lg-7'>
+      <div id='placeholder'><div class='icon'><i class='fa-solid fa-chart-column' style='color:var(--purl);font-size:2.5rem;opacity:.55'></i></div><h5 style='color:var(--txt);'>Personalize your basket &amp; calculate</h5><p style='font-size:.88rem;'>Official CPI weights housing at ~33% and food at ~14%. Yours might be very different.</p></div>
+      <div id='results-panel'>
+        <div class='res-big mb-3'>
+          <div class='row'>
+            <div class='col-6 border-end' style='border-color:rgba(255,255,255,.08)!important;'>
+              <div class='big-n' id='r-myrate'>-</div><div class='big-l'>Your Inflation Rate</div>
+            </div>
+            <div class='col-6'>
+              <div class='big-n' id='r-officialrate'>-</div><div class='big-l'>Official CPI Rate</div>
+            </div>
+          </div>
+          <div id='r-summary' style='color:var(--muted);font-size:.85rem;margin-top:.8rem;'></div>
+        </div>
+        <div class='sg'>
+          <div class='sc'><div class='v' id='r-future'>-</div><div class='l'>Equivalent today of your amount</div></div>
+          <div class='sc'><div class='v' id='r-loss'>-</div><div class='l'>Purchasing power lost</div></div>
+          <div class='sc'><div class='v' id='r-total-infl'>-</div><div class='l'>Total cumulative inflation</div></div>
+          <div class='sc'><div class='v' id='r-years-span'>-</div><div class='l'>Years measured</div></div>
+        </div>
+        <div class='card-g mb-3'>
+          <div class='sec-lbl'>Inflation by Category</div>
+          <div id='cat-breakdown'></div>
+        </div>
+        <div class='card-g'>
+          <div id='chart-infl' style='height:300px;'></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src='https://cdn.plot.ly/plotly-2.26.0.min.js'></script>
+<script>
+var CAT_IDS=['housing','food','transport','energy','health','edu','rec','cloth','other'];
+var CAT_NAMES=['Housing','Food','Transport','Energy','Healthcare','Education','Recreation','Clothing','Other'];
+
+// Approximate annual CPI by category (US historical estimates)
+var CAT_RATES={
+  US:{housing:3.8,food:2.5,transport:2.1,energy:2.9,health:4.2,edu:3.5,rec:1.4,cloth:0.8,other:2.2},
+  GB:{housing:3.2,food:2.3,transport:2.4,energy:4.1,health:2.8,edu:4.0,rec:1.6,cloth:1.0,other:2.1},
+  DE:{housing:2.8,food:2.0,transport:1.9,energy:3.5,health:2.2,edu:1.8,rec:1.3,cloth:0.9,other:1.8},
+  FR:{housing:2.4,food:1.9,transport:1.8,energy:3.1,health:2.0,edu:1.5,rec:1.2,cloth:0.7,other:1.6},
+  JP:{housing:0.8,food:0.9,transport:0.5,energy:1.2,health:0.6,edu:0.4,rec:0.3,cloth:0.2,other:0.5},
+  BR:{housing:5.2,food:4.8,transport:4.5,energy:6.1,health:5.8,edu:5.0,rec:3.2,cloth:3.5,other:4.0},
+  IN:{housing:4.5,food:5.8,transport:4.2,energy:5.5,health:6.2,edu:5.5,rec:3.0,cloth:3.8,other:4.5},
+  CA:{housing:3.5,food:2.3,transport:2.0,energy:3.2,health:2.5,edu:3.0,rec:1.5,cloth:0.9,other:2.0},
+  AU:{housing:3.3,food:2.2,transport:2.1,energy:3.8,health:3.0,edu:3.8,rec:1.6,cloth:1.1,other:2.1}
+};
+
+function updateWeights(){
+  var total=0;
+  CAT_IDS.forEach(id=>{total+=+document.getElementById('sl-'+id).value;});
+  document.getElementById('total-weight').textContent=total+'%';
+  document.getElementById('total-weight').style.color=total===100?'var(--purl)':total>100?'var(--red)':'var(--yel)';
+  CAT_IDS.forEach(id=>{
+    var raw=+document.getElementById('sl-'+id).value;
+    var pct=total>0?Math.round(raw/total*100):0;
+    document.getElementById('d-'+id).textContent=raw+'%';
+  });
+}
+
+function calcInflation(){
+  var country=document.getElementById('country').value;
+  var from=+document.getElementById('yr-from').value;
+  var to=+document.getElementById('yr-to').value;
+  var amount=+document.getElementById('sl-amount').value;
+  if(from>=to){alert('From year must be before To year');return;}
+  var span=to-from;
+  var rates=CAT_RATES[country]||CAT_RATES['US'];
+  var total=0;
+  CAT_IDS.forEach(id=>{total+=+document.getElementById('sl-'+id).value;});
+  if(total===0){alert('Please set at least one spending category');return;}
+  var myRate=0;
+  CAT_IDS.forEach(id=>{
+    var w=+document.getElementById('sl-'+id).value/total;
+    myRate+=w*rates[id];
+  });
+  var officialRate=2.5;
+  var myTotal=Math.pow(1+myRate/100,span)-1;
+  var officialTotal=Math.pow(1+officialRate/100,span)-1;
+  var equivalent=amount*(1+myTotal);
+  var loss=equivalent-amount;
+  document.getElementById('r-myrate').textContent=myRate.toFixed(1)+'%/yr';
+  document.getElementById('r-officialrate').textContent=officialRate.toFixed(1)+'%/yr';
+  document.getElementById('r-future').textContent='$'+Math.round(equivalent).toLocaleString();
+  document.getElementById('r-loss').textContent='$'+Math.round(loss).toLocaleString();
+  document.getElementById('r-total-infl').textContent=(myTotal*100).toFixed(1)+'%';
+  document.getElementById('r-years-span').textContent=span+' yrs';
+  var diff=myRate-officialRate;
+  document.getElementById('r-summary').textContent='Your personal inflation is '+Math.abs(diff).toFixed(1)+'% '+( diff>0?'higher':'lower')+' than the official CPI rate per year. Over '+span+' years, your $'+amount.toLocaleString()+' loses $'+Math.round(loss).toLocaleString()+' in purchasing power.';
+  var catHtml='';
+  var catData=CAT_IDS.map((id,i)=>{
+    var w=+document.getElementById('sl-'+id).value/total*100;
+    return{name:CAT_NAMES[i],rate:rates[id],weight:w};
+  }).filter(c=>c.weight>0).sort((a,b)=>b.rate-a.rate);
+  var maxRate=Math.max(...catData.map(c=>c.rate));
+  catData.forEach(c=>{
+    catHtml+='<div class="cat-row"><div style="font-size:.8rem;min-width:100px;">'+c.name+'</div><div class="cat-bar-bg"><div class="cat-bar-fill" style="width:'+(c.rate/maxRate*100).toFixed(0)+'%;"></div></div><div style="font-size:.78rem;color:var(--purl);font-weight:600;min-width:50px;text-align:right;">'+c.rate.toFixed(1)+'%/yr</div><div style="font-size:.72rem;color:var(--muted);min-width:40px;text-align:right;">'+c.weight.toFixed(0)+'% wt</div></div>';
+  });
+  document.getElementById('cat-breakdown').innerHTML=catHtml;
+  var years=Array.from({length:span+1},(_,k)=>from+k);
+  var myVals=years.map(y=>amount*Math.pow(1+myRate/100,y-from));
+  var offVals=years.map(y=>amount*Math.pow(1+officialRate/100,y-from));
+  Plotly.newPlot('chart-infl',[
+    {x:years,y:myVals,name:'Your basket',line:{color:'#8b5cf6',width:2.5},fill:'tozeroy',fillcolor:'rgba(139,92,246,.08)'},
+    {x:years,y:offVals,name:'Official CPI',line:{color:'#94a3b8',width:1.5,dash:'dot'}}
+  ],{paper_bgcolor:'transparent',plot_bgcolor:'rgba(255,255,255,.02)',font:{color:'#94a3b8',size:11},margin:{t:20,r:20,b:45,l:65},xaxis:{gridcolor:'rgba(255,255,255,.06)',title:'Year'},yaxis:{gridcolor:'rgba(255,255,255,.06)',title:'Value of $'+amount.toLocaleString()},showlegend:true,legend:{bgcolor:'transparent'}},{responsive:true,displayModeBar:false});
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('results-panel').style.display='block';
+}
+
+updateWeights();
+</script>
+{% endblock %}

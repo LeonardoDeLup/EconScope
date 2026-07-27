@@ -1,0 +1,165 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Map
+{% endblock %}
+{% block main %}
+
+    <div class="map-container">
+        <div class="controls-container">
+            <form id="country_form" action="/country" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="country" id="country">
+                <div class="controls-bar">
+                    <div class="control-group">
+                        <label for="start_year">From</label>
+                        <input type="number" id="start_year" name="start_year" value="1960" min="1960" max="{{ current_year }}" class="control-input">
+                    </div>
+                    <div class="control-group">
+                        <label for="end_year">To</label>
+                        <input type="number" id="end_year" name="end_year" value="{{ current_year }}" min="1960" max="{{ current_year }}" class="control-input">
+                    </div>
+                    <div class="control-group indicators-group">
+                        <details class="indicators-details">
+                            <summary>Select Indicators</summary>
+                            <div class="indicator-dropdown">
+                                <input type="text" id="indicatorSearch" placeholder="Search" class="control-input">
+                                <div class="indicator-grid" id="indicatorList">
+                                    {% for indicator in valid_indicators | sort %}
+                                        <label>
+                                            <input type="checkbox" name="indicators" value="{{ indicator }}">
+                                            {{ indicator.replace('_', ' ').title() }}
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <div id="map"></div>
+        <div class="search-container-wrapper">
+            <div class="search-container">
+                <i class="fas fa-search search-icon"></i>
+                <input type="text" id="country_search" class="search-input" placeholder="Search for a country to view...">
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function slugify(text) {
+        return text.toString().toLowerCase()
+            .replace(/_/g, '-')             
+            .replace(/\s+/g, '-')          
+            .replace(/[^\w\-]+/g, '')       
+            .replace(/\-\-+/g, '-')         
+            .replace(/^-+/, '')             
+            .replace(/-+$/, '');            
+    }
+
+    const map = L.map('map', {
+        minZoom: 2,
+        maxZoom: 4,
+        maxBoundsViscosity: 1.0,
+        maxBounds: [[-60, -160], [85, 160]]
+    }).setView([30, 0], 3);
+
+    let currentTheme = 'dark_all';
+    let tileLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: 'OpenStreetMap contributors'
+    }).addTo(map);
+    
+    function highlightFeature(e) {
+        const layer = e.target;
+        layer.setStyle({
+            weight: 2,
+            color: '#f0f',
+            fillOpacity: 0.3
+        });
+        layer.bringToFront();
+    }
+
+    function resetHighlight(e) {
+        if (geojson) {
+            geojson.resetStyle(e.target);
+        }
+    }
+
+    function onEachFeature(feature, layer) {
+        layer.on({
+            mouseover: highlightFeature,
+            mouseout: resetHighlight,
+            click: function(e) {
+                const { lat, lng } = e.latlng;
+                fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lng}&format=json`)
+                    .then(res => res.json())
+                    .then(data => {
+                        const countryCode = data.address.country_code.toUpperCase();
+                        document.getElementById('country').value = countryCode;
+                        document.getElementById('country_form').submit();
+                    });
+            }
+        });
+    }
+
+    let geojson;
+    fetch("https://raw.githubusercontent.com/datasets/geo-countries/master/data/countries.geojson")
+        .then(res => res.json())
+        .then(data => {
+            geojson = L.geoJson(data, {
+                style: {
+                    fillColor: '#444',
+                    weight: 1,
+                    color: '#888',
+                    fillOpacity: 0.01
+                },
+                onEachFeature: onEachFeature
+            }).addTo(map);
+        });
+
+    function searchCountry() {
+        const query = document.getElementById('country_search').value;
+        if (!query) return;
+
+        fetch(`https://nominatim.openstreetmap.org/search?country=${encodeURIComponent(query)}&format=json&limit=1`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.length > 0) {
+                    const { lat, lon } = data[0];
+                    fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+                        .then(res => res.json())
+                        .then(reverseData => {
+                            const countryCode = reverseData.address.country_code.toUpperCase();
+                            if (countryCode) {
+                                document.getElementById('country').value = countryCode;
+                                document.getElementById('country_form').submit(); // directly submit form
+                            } else {
+                                alert("Could not find a valid country code.");
+                            }
+                        });
+                } else {
+                    alert("Country not found. Please try again.");
+                }
+            })
+            .catch(() => alert("Error occurred during search."));
+    }
+
+    document.getElementById('country_search').addEventListener('keydown', function(event) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            searchCountry();
+        }
+    });
+
+    document.getElementById('indicatorSearch').addEventListener('input', function () {
+        const filter = this.value.toLowerCase();
+        const labels = document.querySelectorAll('#indicatorList label');
+        labels.forEach(label => {
+            const text = label.textContent.toLowerCase();
+            label.style.display = text.includes(filter) ? '' : 'none';
+        });
+    });
+    </script>
+{% endblock %}

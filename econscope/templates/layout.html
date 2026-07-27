@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en" prefix="og: https://ogp.me/ns#">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ meta_title|default('EconScope - Global Economic Data & Analysis', true) }}</title>
+  <meta name="description" content="{{ meta_description|default('EconScope: free interactive tools for macroeconomic analysis. Compare countries, explore GDP, inflation, unemployment and 140+ indicators. Policy simulator, FIRE calculator, economic calendar.', true) }}">
+  <link rel="canonical" href="https://econscope.xyz{{ request.path }}" />
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://econscope.xyz{{ request.path }}" />
+  <meta property="og:title" content="{{ meta_title|default('EconScope - Global Economic Data & Analysis', true) }}" />
+  <meta property="og:description" content="{{ meta_description|default('Free macroeconomic analysis platform. Compare 200+ countries across 140+ indicators.', true) }}" />
+  <meta property="og:site_name" content="EconScope" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://econscope.xyz{{ request.path }}" />
+  <meta name="twitter:title" content="{{ meta_title|default('EconScope - Global Economic Data & Analysis', true) }}" />
+  <meta name="twitter:description" content="{{ meta_description|default('Free macroeconomic analysis platform. Compare 200+ countries across 140+ indicators.', true) }}" />
+  <meta name="keywords" content="{{ meta_keywords|default('economic data, GDP, inflation, unemployment, country rankings, economic analysis, macroeconomics, world economy, free economic data, country comparison', true) }}">
+  <meta name="author" content="EconScope">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta property="og:image" content="https://econscope.xyz/static/og-image.svg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="EconScope - Global Economic Data Platform">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:site" content="@EconScope">
+  <meta name="twitter:image" content="https://econscope.xyz/static/og-image.svg">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "EconScope",
+      "url": "https://econscope.xyz",
+      "description": "Free global economic data platform. Compare 190+ countries across 140+ indicators with interactive charts, policy tools, and financial calculators.",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": { "@type": "EntryPoint", "urlTemplate": "https://econscope.xyz/rankings/{indicator}/{year}" },
+        "query-input": "required name=indicator"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "EconScope",
+        "url": "https://econscope.xyz",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://econscope.xyz/static/og-image.svg"
+        }
+      }
+    },
+    {
+      "@type": "WebApplication",
+      "name": "EconScope",
+      "url": "https://econscope.xyz",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web Browser",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "featureList": "Country Rankings, Economic Comparisons, Correlation Analysis, Policy Simulator, FIRE Calculator, Inflation Calculator, Cost of Living, Stock Screener, Economic Calendar, Global Chartbook",
+      "screenshot": "https://econscope.xyz/static/og-image.svg",
+      "provider": { "@type": "Organization", "name": "EconScope", "url": "https://econscope.xyz" }
+    }
+  ]
+}
+  </script>
+  {% if structured_data %}
+  <script type="application/ld+json">{{ structured_data|safe }}</script>
+  {% endif %}
+
+  <!-- Google tag (gtag.js) - Replace G-NB8PZ0X1FZ with your GA4 Measurement ID -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NB8PZ0X1FZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-NB8PZ0X1FZ');
+  </script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <link href="/static/styles.css" rel="stylesheet">
+  <link href="/static/auth_styles.css" rel="stylesheet">
+  <link href="/static/admin_styles.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --es-bg: #0d0d1a;
+      --es-card: #12122a;
+      --es-border: rgba(139,92,246,.2);
+      --es-pur: #8b5cf6;
+      --es-purl: #a78bfa;
+      --es-txt: #e2e8f0;
+      --es-muted: #94a3b8;
+    }
+    body, html { font-family: 'Inter', 'Segoe UI', sans-serif !important; }
+
+    /* ---- Navbar ---- */
+    .es-nav {
+      background: rgba(13,13,26,0.96) !important;
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(139,92,246,.15);
+      padding: 0 1.25rem;
+      height: 58px;
+      display: flex;
+      align-items: center;
+    }
+    .es-nav .navbar-brand {
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -.02em;
+      padding: 0;
+    }
+    .es-nav .brand-pur { color: #a78bfa; }
+    .es-nav .brand-wh { color: #fff; }
+    .es-nav .nav-link {
+      color: #94a3b8 !important;
+      font-size: .83rem;
+      font-weight: 500;
+      padding: .35rem .7rem !important;
+      border-radius: 7px;
+      transition: color .15s, background .15s;
+      white-space: nowrap;
+    }
+    .es-nav .nav-link:hover, .es-nav .nav-link.active {
+      color: #e2e8f0 !important;
+      background: rgba(139,92,246,.12);
+    }
+    .es-nav .nav-link i { margin-right: .25rem; font-size: .78rem; }
+    .es-nav .dropdown-menu {
+      background: #12122a;
+      border: 1px solid rgba(139,92,246,.25);
+      border-radius: 12px;
+      padding: .5rem;
+      margin-top: .35rem;
+      min-width: 220px;
+    }
+    .es-nav .dropdown-item {
+      color: #94a3b8;
+      border-radius: 8px;
+      font-size: .83rem;
+      padding: .5rem .85rem;
+      transition: background .15s, color .15s;
+    }
+    .es-nav .dropdown-item:hover {
+      background: rgba(139,92,246,.15);
+      color: #e2e8f0;
+    }
+    .es-nav .dropdown-divider { border-color: rgba(139,92,246,.15); }
+    .es-nav .auth-btn {
+      background: linear-gradient(135deg,#7c3aed,#8b5cf6);
+      color: #fff !important;
+      border-radius: 8px;
+      font-size: .82rem;
+      font-weight: 600;
+      padding: .35rem .9rem !important;
+    }
+    .es-nav .auth-btn:hover {
+      background: linear-gradient(135deg,#6d28d9,#7c3aed);
+      color: #fff !important;
+    }
+    .es-nav .user-badge {
+      display: flex;
+      align-items: center;
+      gap: .4rem;
+      color: #a78bfa !important;
+      font-weight: 600;
+      font-size: .82rem;
+    }
+    .navbar-toggler { border-color: rgba(139,92,246,.3); }
+    .navbar-toggler-icon { filter: invert(1); }
+  </style>
+  {% block styles %}{% endblock %}
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg fixed-top es-nav">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="/">
+        <span class="brand-pur">Econ</span><span class="brand-wh">Scope</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMain">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMain">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="/rankings"><i class="fas fa-trophy"></i>Rankings</a></li>
+          <li class="nav-item"><a class="nav-link" href="/correlations"><i class="fas fa-project-diagram"></i>Correlations</a></li>
+          <li class="nav-item"><a class="nav-link" href="/compare"><i class="fas fa-chart-line"></i>Compare</a></li>
+          <li class="nav-item"><a class="nav-link" href="/map"><i class="fas fa-globe"></i>Map</a></li>
+          <li class="nav-item"><a class="nav-link" href="/policy_simulator"><i class="fas fa-sliders-h"></i>Policy Sim</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+              <i class="fas fa-tools"></i>Tools
+            </a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="/inflation-calculator"><i class="fas fa-chart-line me-2 text-purple" style="color:#a78bfa;"></i>Inflation Calculator</a></li>
+              <li><a class="dropdown-item" href="/cost-of-living"><i class="fas fa-city me-2" style="color:#34d399;"></i>Cost of Living</a></li>
+              <li><a class="dropdown-item" href="/cost-of-living/compare"><i class="fas fa-exchange-alt me-2" style="color:#60a5fa;"></i>Salary Equivalence</a></li>
+              <li><a class="dropdown-item" href="/fire-calculator"><i class="fas fa-fire me-2" style="color:#f97316;"></i>FIRE Calculator</a></li>
+              <li><a class="dropdown-item" href="/stock-screener"><i class="fas fa-filter me-2" style="color:#a78bfa;"></i>Macro Stock Screener</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/chartbook"><i class="fas fa-book-open me-2" style="color:#c084fc;"></i>Chartbook</a></li>
+              <li><a class="dropdown-item" href="/economic-calendar"><i class="fas fa-calendar-alt me-2" style="color:#94a3b8;"></i>Economic Calendar</a></li>
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="/portfolio"><i class="fas fa-briefcase me-2" style="color:#fbbf24;"></i>Portfolio</a></li>
+              <li><a class="dropdown-item" href="/simulator"><i class="fas fa-calculator me-2" style="color:#2dd4bf;"></i>Paper Trading</a></li>
+            </ul>
+          </li>
+        </ul>
+        <ul class="navbar-nav ms-auto align-items-center gap-1">
+          {% if current_user.is_authenticated %}
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle user-badge" href="#" data-bs-toggle="dropdown">
+              <i class="fas fa-user-circle"></i> {{ current_user.username }}
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fas fa-id-card me-2"></i>Profile</a></li>
+              {% if current_user.username == 'admin' %}
+              <li><a class="dropdown-item" href="{{ url_for('admin_dashboard') }}"><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</a></li>
+              {% endif %}
+              <li><hr class="dropdown-divider"></li>
+              <li><a class="dropdown-item" href="{{ url_for('logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
+            </ul>
+          </li>
+          {% else %}
+          <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Login</a></li>
+          <li class="nav-item"><a class="nav-link auth-btn" href="{{ url_for('register') }}">Get Started</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div style="padding-top:58px;"></div>
+
+  <div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }} alert-dismissible fade show text-center mb-0" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block main %}{% endblock %}
+  </div>
+  {% block scripts %}{% endblock %}
+  <script>
+    // Mark active nav link
+    (function(){
+      var path = window.location.pathname;
+      document.querySelectorAll('.es-nav .nav-link').forEach(function(el){
+        var href = el.getAttribute('href');
+        if(href && href !== '/' && path.startsWith(href)) el.classList.add('active');
+        else if(href === '/' && path === '/') el.classList.add('active');
+      });
+    })();
+  </script>
+  <footer style="background:var(--es-card);border-top:1px solid var(--es-border);padding:2rem 0;margin-top:2rem">
+    <div class="container">
+      <div class="row align-items-center gy-3">
+        <div class="col-md-4">
+          <a href="/" style="font-weight:800;font-size:1.1rem;text-decoration:none">
+            <span style="color:#a78bfa">Econ</span><span style="color:#fff">Scope</span>
+          </a>
+          <p style="font-size:.8rem;color:var(--es-muted);margin-top:.4rem;margin-bottom:0">Free global economic intelligence.</p>
+        </div>
+        <div class="col-md-4 text-md-center">
+          <div class="d-flex justify-content-md-center gap-3 flex-wrap" style="font-size:.82rem">
+            <a href="/rankings" style="color:var(--es-muted);text-decoration:none">Rankings</a>
+            <a href="/compare" style="color:var(--es-muted);text-decoration:none">Compare</a>
+            <a href="/map" style="color:var(--es-muted);text-decoration:none">Map</a>
+            <a href="/chartbook" style="color:var(--es-muted);text-decoration:none">Chartbook</a>
+          </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+          <div class="d-flex justify-content-md-end gap-3 flex-wrap mb-1" style="font-size:.82rem">
+            <a href="/about" style="color:var(--es-muted);text-decoration:none">About</a>
+            <a href="/privacy_policy" style="color:var(--es-muted);text-decoration:none">Privacy Policy</a>
+          </div>
+          <p style="font-size:.75rem;color:var(--es-muted);margin-bottom:0">&copy; <span id="footer-year">2026</span> EconScope &middot; Data: World Bank &amp; IMF</p>
+        </div>
+      </div>
+    </div>
+  </footer>
+<script>document.getElementById('footer-year').textContent=new Date().getFullYear();</script>
+</body>
+</html>

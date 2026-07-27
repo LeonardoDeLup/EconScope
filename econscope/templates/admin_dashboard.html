@@ -1,0 +1,513 @@
+{% extends 'layout.html' %}
+{% block title %}Admin Dashboard – EconScope{% endblock %}
+{% block styles %}
+<style>
+.admin-header {
+  background: var(--es-card);
+  border-bottom: 1px solid var(--es-border);
+  padding: 1.5rem 0;
+  margin-bottom: 2rem;
+}
+.admin-header h1 { font-size: 1.5rem; font-weight: 800; color: var(--es-txt); margin: 0; }
+.admin-header p { color: var(--es-muted); font-size: .85rem; margin: .25rem 0 0; }
+
+/* KPI Cards */
+.kpi-card {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 14px;
+  padding: 1.4rem 1.6rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color .2s;
+}
+.kpi-card:hover { border-color: rgba(139,92,246,.4); }
+.kpi-card::after {
+  content:'';
+  position:absolute;
+  top:0;right:0;
+  width:60px;height:60px;
+  border-radius:0 14px 0 60px;
+  background: rgba(139,92,246,.07);
+}
+.kpi-label { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--es-muted); margin-bottom: .4rem; }
+.kpi-value { font-size: 2rem; font-weight: 800; color: var(--es-txt); line-height: 1; }
+.kpi-sub { font-size: .78rem; color: var(--es-muted); margin-top: .35rem; }
+.kpi-icon { position:absolute; top:1.1rem; right:1.1rem; font-size:1.1rem; color:var(--es-pur); z-index:1; }
+.kpi-delta { display:inline-flex; align-items:center; gap:.25rem; font-size:.75rem; font-weight:600; padding:.15rem .5rem; border-radius:999px; margin-left:.5rem; }
+.kpi-delta.up { background:rgba(52,211,153,.12); color:#34d399; }
+.kpi-delta.down { background:rgba(239,68,68,.12); color:#ef4444; }
+
+/* Chart panels */
+.chart-panel {
+  background: var(--es-card);
+  border: 1px solid var(--es-border);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 1.5rem;
+}
+.chart-panel-header {
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--es-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.chart-panel-title { font-size: .9rem; font-weight: 700; color: var(--es-txt); margin: 0; }
+.chart-panel-subtitle { font-size: .75rem; color: var(--es-muted); margin: .15rem 0 0; }
+.chart-panel-body { padding: 1rem; }
+
+
+
+/* Activity Table */
+.activity-table { font-size: .82rem; }
+.activity-table th { font-size: .7rem; text-transform: uppercase; letter-spacing: .06em; color: var(--es-muted); font-weight: 600; border-color: var(--es-border) !important; }
+.activity-table td { border-color: var(--es-border) !important; color: var(--es-muted); vertical-align: middle; }
+.activity-table tr:hover td { background: rgba(139,92,246,.04); }
+
+/* Tabs */
+.admin-tabs .nav-link { color: var(--es-muted); font-size: .82rem; font-weight: 600; padding: .6rem 1.1rem; border-radius: 8px; border: none; }
+.admin-tabs .nav-link.active { background: rgba(139,92,246,.15); color: var(--es-purl); }
+.admin-tabs .nav-link:hover:not(.active) { background: rgba(255,255,255,.04); color: var(--es-txt); }
+
+/* Spinner */
+.chart-loading { display:flex; align-items:center; justify-content:center; height:200px; color:var(--es-muted); font-size:.85rem; gap:.75rem; }
+
+/* System card */
+.sys-btn { width:100%; text-align:left; background:var(--es-card); border:1px solid var(--es-border); color:var(--es-txt); border-radius:10px; padding:.8rem 1.1rem; display:flex; align-items:center; gap:.75rem; transition:all .2s; font-size:.85rem; cursor:pointer; }
+.sys-btn:hover { border-color:rgba(139,92,246,.4); background:rgba(139,92,246,.06); }
+.sys-btn i { color:var(--es-pur); width:18px; text-align:center; }
+
+/* User badge */
+.role-badge { font-size:.68rem; padding:.2rem .55rem; border-radius:999px; font-weight:700; }
+.role-admin { background:rgba(139,92,246,.15); color:var(--es-purl); }
+.role-user { background:rgba(100,116,139,.12); color:#94a3b8; }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="admin-header">
+  <div class="container">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div>
+        <h1><i class="fa-solid fa-gauge-high me-2" style="color:var(--es-pur)"></i>Admin Dashboard</h1>
+        <p>Analytics &amp; site management for EconScope.xyz</p>
+      </div>
+      <div class="d-flex gap-2">
+        <span id="last-updated" style="font-size:.75rem;color:var(--es-muted);align-self:center"></span>
+        <button class="sys-btn" style="width:auto;padding:.5rem 1rem" onclick="loadAnalytics()">
+          <i class="fa-solid fa-rotate"></i> Refresh
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- KPI ROW -->
+<div class="row g-3 mb-4" id="kpi-row">
+  <div class="col-6 col-lg-2">
+    <div class="kpi-card">
+      <i class="fa-solid fa-users kpi-icon"></i>
+      <div class="kpi-label">Total Users</div>
+      <div class="kpi-value" id="kpi-users">{{ total_users }}</div>
+      <div class="kpi-sub">Registered accounts</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="kpi-card">
+      <i class="fa-solid fa-user-plus kpi-icon"></i>
+      <div class="kpi-label">New (7d)</div>
+      <div class="kpi-value" id="kpi-new7">{{ new_users_30d }}</div>
+      <div class="kpi-sub">New registrations</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="kpi-card">
+      <i class="fa-solid fa-fire kpi-icon"></i>
+      <div class="kpi-label">Active (7d)</div>
+      <div class="kpi-value" id="kpi-active">{{ active_users_7d }}</div>
+      <div class="kpi-sub">Unique active users</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="kpi-card">
+      <i class="fa-solid fa-calendar-day kpi-icon"></i>
+      <div class="kpi-label">Events Today</div>
+      <div class="kpi-value" id="kpi-today">—</div>
+      <div class="kpi-sub">Page views today</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="kpi-card">
+      <i class="fa-solid fa-bolt kpi-icon"></i>
+      <div class="kpi-label">Events (7d)</div>
+      <div class="kpi-value" id="kpi-events7">—</div>
+      <div class="kpi-sub">Total page events</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-2">
+    <div class="kpi-card">
+      <i class="fa-solid fa-database kpi-icon"></i>
+      <div class="kpi-label">Total Events</div>
+      <div class="kpi-value" id="kpi-total-events">{{ total_activities }}</div>
+      <div class="kpi-sub">All time logged</div>
+    </div>
+  </div>
+</div>
+
+<!-- TABS -->
+<ul class="nav admin-tabs mb-4" id="adminTabs">
+  <li class="nav-item"><a class="nav-link active" data-tab="analytics" href="#">Analytics</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="users" href="#">Users</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="activity" href="#">Activity Log</a></li>
+  <li class="nav-item"><a class="nav-link" data-tab="system" href="#">System</a></li>
+</ul>
+
+<!-- ANALYTICS TAB -->
+<div id="tab-analytics">
+  <div class="row g-4">
+    <!-- Daily Traffic -->
+    <div class="col-12">
+      <div class="chart-panel">
+        <div class="chart-panel-header">
+          <div>
+            <div class="chart-panel-title">Daily Page Views — Last 30 Days</div>
+            <div class="chart-panel-subtitle">Activity events logged by the server</div>
+          </div>
+        </div>
+        <div class="chart-panel-body">
+          <div id="chart-daily" style="height:220px"><div class="chart-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- User Growth + Feature Usage -->
+    <div class="col-lg-6">
+      <div class="chart-panel">
+        <div class="chart-panel-header">
+          <div>
+            <div class="chart-panel-title">Cumulative User Growth</div>
+            <div class="chart-panel-subtitle">Total registered users over time</div>
+          </div>
+        </div>
+        <div class="chart-panel-body">
+          <div id="chart-growth" style="height:220px"><div class="chart-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="chart-panel">
+        <div class="chart-panel-header">
+          <div>
+            <div class="chart-panel-title">Feature Usage Breakdown</div>
+            <div class="chart-panel-subtitle">All-time page views by feature</div>
+          </div>
+        </div>
+        <div class="chart-panel-body">
+          <div id="chart-features" style="height:220px"><div class="chart-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+        </div>
+      </div>
+    </div>
+    <!-- Hourly + Top Pages -->
+    <div class="col-lg-6">
+      <div class="chart-panel">
+        <div class="chart-panel-header">
+          <div>
+            <div class="chart-panel-title">Hourly Traffic Pattern</div>
+            <div class="chart-panel-subtitle">UTC hours — helps understand user timezone</div>
+          </div>
+        </div>
+        <div class="chart-panel-body">
+          <div id="chart-hourly" style="height:220px"><div class="chart-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="chart-panel">
+        <div class="chart-panel-header">
+          <div>
+            <div class="chart-panel-title">Top Pages — Last 7 Days</div>
+            <div class="chart-panel-subtitle">Most visited features this week</div>
+          </div>
+        </div>
+        <div class="chart-panel-body">
+          <div id="chart-toppages" style="height:220px"><div class="chart-loading"><i class="fa-solid fa-spinner fa-spin"></i> Loading...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- USERS TAB -->
+<div id="tab-users" style="display:none">
+  <div class="chart-panel">
+    <div class="chart-panel-header">
+      <div class="chart-panel-title">All Users</div>
+    </div>
+    <div class="chart-panel-body" style="padding:0">
+      <div class="table-responsive">
+        <table class="table activity-table mb-0">
+          <thead><tr>
+            <th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Joined</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+          {% for user in users %}
+          <tr>
+            <td>{{ user.id }}</td>
+            <td><i class="fa-solid fa-user me-1" style="color:var(--es-pur)"></i>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>
+              {% if user.is_admin %}
+                <span class="role-badge role-admin">Admin</span>
+              {% else %}
+                <span class="role-badge role-user">User</span>
+              {% endif %}
+            </td>
+            <td>{{ user.created_at.strftime('%Y-%m-%d') if user.created_at else 'N/A' }}</td>
+            <td>
+              {% if not user.is_admin %}
+              <form action="{{ url_for('admin_delete_user', user_id=user.id) }}" method="post" style="display:inline" onsubmit="return confirm('Delete user {{ user.username }}?')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm" style="background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.2);border-radius:6px;padding:.25rem .6rem;font-size:.72rem">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ACTIVITY LOG TAB -->
+<div id="tab-activity" style="display:none">
+  <div class="chart-panel">
+    <div class="chart-panel-header">
+      <div class="chart-panel-title">Recent Activity Log</div>
+      <div class="chart-panel-subtitle">Last 100 server-side events</div>
+    </div>
+    <div class="chart-panel-body" style="padding:0">
+      <div class="table-responsive">
+        <table class="table activity-table mb-0">
+          <thead><tr><th>#</th><th>Time (UTC)</th><th>User</th><th>Activity</th><th>Details</th></tr></thead>
+          <tbody>
+          {% for log in recent_activities %}
+          <tr>
+            <td>{{ log.id }}</td>
+            <td>{{ log.timestamp.strftime('%m-%d %H:%M') if log.timestamp else '' }}</td>
+            <td>{{ log.user_id or '—' }}</td>
+            <td><span style="font-size:.72rem;background:rgba(139,92,246,.1);color:var(--es-purl);padding:.15rem .45rem;border-radius:4px">{{ log.activity_type }}</span></td>
+            <td style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ log.details or '' }}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SYSTEM TAB -->
+<div id="tab-system" style="display:none">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <div class="chart-panel">
+        <div class="chart-panel-header"><div class="chart-panel-title">Cache Management</div></div>
+        <div class="chart-panel-body">
+          <p style="font-size:.82rem;color:var(--es-muted);margin-bottom:1rem">Clear server-side API cache to force fresh data fetches from World Bank and IMF.</p>
+          <form action="{{ url_for('admin_clear_cache') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="sys-btn"><i class="fa-solid fa-trash-can"></i> Clear All Cache</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-panel">
+        <div class="chart-panel-header"><div class="chart-panel-title">Memory Cleanup</div></div>
+        <div class="chart-panel-body">
+          <p style="font-size:.82rem;color:var(--es-muted);margin-bottom:1rem">Trigger garbage collection to reclaim memory on the server.</p>
+          <form action="{{ url_for('admin_cleanup_memory') }}" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="sys-btn"><i class="fa-solid fa-broom"></i> Run Memory Cleanup</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-panel">
+        <div class="chart-panel-header"><div class="chart-panel-title">Server Restart</div></div>
+        <div class="chart-panel-body">
+          <p style="font-size:.82rem;color:var(--es-muted);margin-bottom:1rem">Gracefully restart the Flask server process.</p>
+          <form action="{{ url_for('admin_restart_server') }}" method="post" onsubmit="return confirm('Restart the server? It will be unavailable briefly.')">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="sys-btn"><i class="fa-solid fa-power-off" style="color:#ef4444"></i> Restart Server</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="chart-panel">
+        <div class="chart-panel-header"><div class="chart-panel-title">Google Analytics</div></div>
+        <div class="chart-panel-body">
+          <p style="font-size:.82rem;color:var(--es-muted);margin-bottom:.75rem">Direct link to your GA4 property for full traffic intelligence.</p>
+          <a href="https://analytics.google.com" target="_blank" class="sys-btn" style="text-decoration:none">
+            <i class="fa-brands fa-google"></i> Open Google Analytics
+          </a>
+          <div style="margin-top:.75rem;font-size:.75rem;color:var(--es-muted)">
+            Once GA4 is set up with your Measurement ID, you'll see: real-time users, acquisition channels, geographic data, page performance, bounce rates, and conversion funnels — far beyond what our server logs capture.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+// ===== TABS =====
+document.querySelectorAll('[data-tab]').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelectorAll('[data-tab]').forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    const tab = link.dataset.tab;
+    ['analytics','users','activity','system'].forEach(t => {
+      document.getElementById('tab-' + t).style.display = t === tab ? '' : 'none';
+    });
+  });
+});
+
+// ===== PLOTLY HELPERS =====
+const PLY_LAYOUT = {
+  paper_bgcolor: 'transparent',
+  plot_bgcolor: 'rgba(255,255,255,.02)',
+  font: { color: '#94a3b8', size: 11 },
+  margin: { t: 8, r: 12, b: 36, l: 44 },
+  xaxis: { gridcolor: 'rgba(255,255,255,.05)', color: '#64748b', zeroline: false },
+  yaxis: { gridcolor: 'rgba(255,255,255,.05)', color: '#64748b', zeroline: false },
+  hovermode: 'closest',
+  hoverlabel: { bgcolor: '#1e1b4b', bordercolor: 'rgba(139,92,246,.4)', font: { color: '#e2e8f0' } },
+  showlegend: false
+};
+
+function plotLine(divId, labels, values, color, fill) {
+  document.getElementById(divId).innerHTML = '';
+  const trace = {
+    x: labels, y: values, type: 'scatter', mode: 'lines',
+    line: { color: color, width: 2, shape: 'spline' },
+    fill: fill ? 'tozeroy' : 'none',
+    fillcolor: fill ? color.replace(')', ',.1)').replace('rgb', 'rgba') : undefined,
+    hovertemplate: '%{x}<br><b>%{y}</b><extra></extra>'
+  };
+  if (fill && color.startsWith('#')) {
+    trace.fillcolor = color + '18';
+  }
+  Plotly.newPlot(divId, [trace], { ...PLY_LAYOUT }, { responsive: true, displayModeBar: false });
+}
+
+function plotBar(divId, labels, values, color, horizontal) {
+  document.getElementById(divId).innerHTML = '';
+  const trace = horizontal ? {
+    y: labels, x: values, type: 'bar', orientation: 'h',
+    marker: { color: color, opacity: .85 },
+    hovertemplate: '%{y}<br><b>%{x}</b><extra></extra>'
+  } : {
+    x: labels, y: values, type: 'bar',
+    marker: { color: color, opacity: .85 },
+    hovertemplate: '%{x}<br><b>%{y}</b><extra></extra>'
+  };
+  const layout = {
+    ...PLY_LAYOUT,
+    margin: horizontal ? { t:8, r:16, b:36, l:120 } : PLY_LAYOUT.margin
+  };
+  Plotly.newPlot(divId, [trace], layout, { responsive: true, displayModeBar: false });
+}
+
+function plotPie(divId, labels, values) {
+  document.getElementById(divId).innerHTML = '';
+  const trace = {
+    labels, values, type: 'pie',
+    textinfo: 'label+percent',
+    textfont: { size: 10 },
+    marker: {
+      colors: ['#8b5cf6','#6366f1','#818cf8','#a78bfa','#c4b5fd','#7c3aed','#4f46e5','#6d28d9','#4338ca','#3730a3','#312e81','#1e1b4b','#2e1065','#5b21b6','#7c3aed'],
+      line: { color: '#0d0d1a', width: 1.5 }
+    },
+    hole: 0.35,
+    hovertemplate: '<b>%{label}</b><br>%{value} events<br>%{percent}<extra></extra>'
+  };
+  Plotly.newPlot(divId, [trace], {
+    paper_bgcolor: 'transparent',
+    font: { color: '#94a3b8', size: 10 },
+    margin: { t: 8, r: 8, b: 8, l: 8 },
+    showlegend: false,
+    hoverlabel: { bgcolor: '#1e1b4b', bordercolor: 'rgba(139,92,246,.4)', font: { color: '#e2e8f0' } }
+  }, { responsive: true, displayModeBar: false });
+}
+
+// ===== LOAD ANALYTICS =====
+function loadAnalytics() {
+  document.getElementById('last-updated').textContent = 'Refreshing...';
+  fetch('/api/admin/analytics')
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { console.error(data.error); return; }
+
+      // KPIs
+      const k = data.kpi;
+      document.getElementById('kpi-users').textContent = k.total_users.toLocaleString();
+      document.getElementById('kpi-new7').textContent = k.new_users_7d.toLocaleString();
+      document.getElementById('kpi-active').textContent = k.active_users_7d.toLocaleString();
+      document.getElementById('kpi-today').textContent = k.events_today.toLocaleString();
+      document.getElementById('kpi-events7').textContent = k.events_7d.toLocaleString();
+      document.getElementById('kpi-total-events').textContent = k.total_events.toLocaleString();
+
+      // Charts
+      plotLine('chart-daily', data.daily.labels, data.daily.values, '#8b5cf6', true);
+      plotLine('chart-growth', data.user_growth.labels, data.user_growth.values, '#34d399', true);
+
+      if (data.by_type.labels.length > 0) {
+        plotPie('chart-features', data.by_type.labels, data.by_type.values);
+      } else {
+        document.getElementById('chart-features').innerHTML = '<div class="chart-loading">No data yet</div>';
+      }
+
+      plotBar('chart-hourly', data.by_hour.labels.map(h => h+'h'), data.by_hour.values, '#818cf8', false);
+
+      if (data.top_pages.labels.length > 0) {
+        plotBar('chart-toppages', data.top_pages.labels, data.top_pages.values, '#a78bfa', true);
+        const tpLayout = {
+          ...PLY_LAYOUT,
+          margin: { t:8, r:16, b:8, l:140 },
+          yaxis: { ...PLY_LAYOUT.yaxis, autorange: 'reversed' }
+        };
+        // re-render with correct layout for horizontal
+        plotBar('chart-toppages', data.top_pages.labels, data.top_pages.values, '#a78bfa', true);
+      } else {
+        document.getElementById('chart-toppages').innerHTML = '<div class="chart-loading">No data yet</div>';
+      }
+
+      document.getElementById('last-updated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+    })
+    .catch(err => {
+      console.error(err);
+      document.getElementById('last-updated').textContent = 'Error loading analytics';
+    });
+}
+
+// Load on page open
+loadAnalytics();
+// Auto-refresh every 2 minutes
+setInterval(loadAnalytics, 120000);
+</script>
+{% endblock %}

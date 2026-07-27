@@ -1,0 +1,287 @@
+{% extends "layout.html" %}
+
+{% block title %}About{% endblock %}
+
+{% block main %}
+<div class="about-page">
+    <!-- Hero Section -->
+    <div class="about-hero">
+        <div class="about-hero-content">
+            <h1 class="about-brand">
+                <a href="/">
+                    <span class="brand-logo-purple">Econ</span><span class="brand-logo-white">Scope</span>
+                </a>
+            </h1>
+            <p class="about-tagline">Your comprehensive platform for economic analysis and financial insights</p>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="about-content-wrapper">
+        <!-- Story Section -->
+        <section class="about-section">
+            <div class="about-section-content">
+                <h2 class="about-section-title">Story</h2>
+                <p class="about-description">
+                    Created in 2025 by Leonardo Lupchinski, EconScope started as MacroAnalysis, a CS50 final project designed to allow users to easily see and compare almost every major macroeconomic indicator for nearly every country in the world. With time, it has evolved into a powerful tool for economic analysis, allowing users to visualize, compare, and understand economic data easily.
+                </p>
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section class="about-section">
+            <h2 class="about-section-title">Key Features</h2>
+            <div class="about-features-grid">
+                <a href="{{ url_for('rankings') }}" class="about-feature-link">
+                    <div class="about-feature-item">
+                        <i class="fas fa-trophy about-feature-icon"></i>
+                        <h3 class="about-feature-title">Country Rankings</h3>
+                        <p class="about-feature-desc">Rank countries by almost any major economic indicator</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('policy_simulator') }}" class="about-feature-link">
+                    <div class="about-feature-item about-feature-highlight">
+                        <i class="fas fa-robot about-feature-icon"></i>
+                        <h3 class="about-feature-title">ML Policy Simulator</h3>
+                        <p class="about-feature-desc">Machine learning models trained on each country's unique economic data</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('correlations') }}" class="about-feature-link">
+                    <div class="about-feature-item">
+                        <i class="fas fa-project-diagram about-feature-icon"></i>
+                        <h3 class="about-feature-title">Correlation Analysis</h3>
+                        <p class="about-feature-desc">Analyze relationships between indicators for single or multiple countries</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('compare_countries') }}" class="about-feature-link">
+                    <div class="about-feature-item">
+                        <i class="fas fa-globe-americas about-feature-icon"></i>
+                        <h3 class="about-feature-title">Multi-Country Comparison</h3>
+                        <p class="about-feature-desc">Compare economic indicators across multiple countries simultaneously</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('index') }}" class="about-feature-link">
+                    <div class="about-feature-item">
+                        <i class="fas fa-chart-line about-feature-icon"></i>
+                        <h3 class="about-feature-title">Interactive Visualizations</h3>
+                        <p class="about-feature-desc">Dynamic, exportable graphs with verified data</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('rankings') }}" class="about-feature-link">
+                    <div class="about-feature-item">
+                        <i class="fas fa-info-circle about-feature-icon"></i>
+                        <h3 class="about-feature-title">Integrated Descriptions</h3>
+                        <p class="about-feature-desc">Use the Rankings tool to see descriptions of indicators</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('index') }}" class="about-feature-link">
+                    <div class="about-feature-item">
+                        <i class="fas fa-chart-area about-feature-icon"></i>
+                        <h3 class="about-feature-title">IMF Forecasting</h3>
+                        <p class="about-feature-desc">Access future economic projections from the IMF</p>
+                    </div>
+                </a>
+                <a href="{{ url_for('simulator') }}" class="about-feature-link">
+                    <div class="about-feature-item">
+                        <i class="fas fa-chart-pie about-feature-icon"></i>
+                        <h3 class="about-feature-title">Paper Trading League</h3>
+                        <p class="about-feature-desc">Practice investing with fictional portfolios and compete on the leaderboard</p>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- Two Column Section -->
+        <div class="about-two-column">
+            <!-- Thanks Section -->
+            <section class="about-section about-thanks">
+                <h2 class="about-section-title">Special Thanks</h2>
+                <ul class="about-list">
+                    <li class="about-list-item">
+                        <i class="fas fa-chalkboard-teacher about-list-icon"></i>
+                        <span>Professor Malan, for amazing teaching skills</span>
+                    </li>
+                    <li class="about-list-item">
+                        <i class="fas fa-user-graduate about-list-icon"></i>
+                        <span>Preceptor Yuliia, for her support and incredible examples</span>
+                    </li>
+                    <li class="about-list-item">
+                        <i class="fas fa-users about-list-icon"></i>
+                        <span>All the CS50 Staff, for the amazing problem sets</span>
+                    </li>
+                    <li class="about-list-item">
+                        <i class="fas fa-university about-list-icon"></i>
+                        <span>EdX and Harvard for making CS50 available for free</span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Data Sources Section -->
+            <section class="about-section about-sources">
+                <h2 class="about-section-title">Data Sources</h2>
+                <ul class="about-list">
+                    <li class="about-list-item">
+                        <i class="fas fa-database about-list-icon"></i>
+                        <span>World Bank & IMF for macroeconomic data</span>
+                    </li>
+                    <li class="about-list-item">
+                        <i class="fas fa-chart-line about-list-icon"></i>
+                        <span>TwelveData for stock market data</span>
+                    </li>
+                    <li class="about-list-item">
+                        <i class="fas fa-coins about-list-icon"></i>
+                        <span>CoinGecko for crypto market data</span>
+                    </li>
+                    <li class="about-list-item">
+                        <i class="fas fa-rss about-list-icon"></i>
+                        <span>NewsAPI.org for news feeds</span>
+                    </li>
+                </ul>
+            </section>
+        </div>
+
+        <!-- Contact Section -->
+        {% if contact_email %}
+        <section class="about-section about-contact">
+            <h2 class="about-section-title">Contact</h2>
+            <p class="about-contact-email">
+                <a href="mailto:{{ contact_email }}">{{ contact_email }}</a>
+            </p>
+        </section>
+        {% endif %}
+
+        <!-- Fun Section -->
+        <section class="about-section about-fun">
+            <button id="bored_button" class="btn btn-primary about-game-button">
+                Bored?
+            </button>
+            <div id="game_container" class="about-game-container">
+                <div id="tictactoe">
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                    <div class="cell"></div>
+                </div>
+                <p id="game_status" class="about-game-status">Your turn (X)</p>
+                <button id="restart_game" class="btn btn-secondary about-restart-button">
+                    <i class="fas fa-redo"></i> Play Again
+                </button>
+            </div>
+        </section>
+    </div>
+</div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const gameContainer = document.getElementById('game_container');
+            const boredButton = document.getElementById('bored_button');
+            const cells = document.querySelectorAll('.cell');
+            const gameStatus = document.getElementById('game_status');
+            const restartButton = document.getElementById('restart_game');
+            let gameBoard = ['', '', '', '', '', '', '', '', ''];
+            let gameActive = true;
+
+            boredButton.addEventListener('click', function() {
+                const isHidden = gameContainer.style.display === 'none' || gameContainer.style.display === '';
+                gameContainer.style.display = isHidden ? 'block' : 'none';
+                if (isHidden) {
+                    resetGame();
+                }
+            });
+
+            cells.forEach((cell, index) => {
+                cell.addEventListener('click', () => handleCellClick(index));
+            });
+
+            restartButton.addEventListener('click', resetGame);
+
+            function handleCellClick(index) {
+                if (gameBoard[index] === '' && gameActive) {
+                    // Player's move
+                    makeMove(index, 'X');
+                    if (gameActive) {
+                        // Computer's move
+                        setTimeout(computerMove, 500);
+                    }
+                }
+            }
+
+            function makeMove(index, player) {
+                gameBoard[index] = player;
+                cells[index].textContent = player;
+                if (checkWin(player)) {
+                    gameStatus.textContent = player === 'X' ? 'You win!' : 'Computer wins!';
+                    gameActive = false;
+                    restartButton.style.display = 'block';
+                } else if (gameBoard.every(cell => cell !== '')) {
+                    gameStatus.textContent = 'Draw!';
+                    gameActive = false;
+                    restartButton.style.display = 'block';
+                } else {
+                    gameStatus.textContent = player === 'X' ? "Computer's turn (O)" : 'Your turn (X)';
+                }
+            }
+
+            function computerMove() {
+                // Simple AI: Try to win, then block player, then random move
+                const availableMoves = gameBoard.reduce((moves, cell, index) => {
+                    if (cell === '') moves.push(index);
+                    return moves;
+                }, []);
+
+                // Try to win
+                for (let move of availableMoves) {
+                    gameBoard[move] = 'O';
+                    if (checkWin('O')) {
+                        makeMove(move, 'O');
+                        return;
+                    }
+                    gameBoard[move] = '';
+                }
+
+                // Try to block player
+                for (let move of availableMoves) {
+                    gameBoard[move] = 'X';
+                    if (checkWin('X')) {
+                        makeMove(move, 'O');
+                        return;
+                    }
+                    gameBoard[move] = '';
+                }
+
+                // Random move
+                const randomIndex = Math.floor(Math.random() * availableMoves.length);
+                makeMove(availableMoves[randomIndex], 'O');
+            }
+
+            function checkWin(player) {
+                const winConditions = [
+                    [0, 1, 2], [3, 4, 5], [6, 7, 8], // Rows
+                    [0, 3, 6], [1, 4, 7], [2, 5, 8], // Columns
+                    [0, 4, 8], [2, 4, 6] // Diagonals
+                ];
+
+                return winConditions.some(condition => {
+                    return condition.every(index => {
+                        return gameBoard[index] === player;
+                    });
+                });
+            }
+
+            function resetGame() {
+                gameBoard = ['', '', '', '', '', '', '', '', ''];
+                gameActive = true;
+                cells.forEach(cell => cell.textContent = '');
+                gameStatus.textContent = 'Your turn (X)';
+                restartButton.style.display = 'none';
+            }
+        });
+    </script>
+</div>
+{% endblock %}

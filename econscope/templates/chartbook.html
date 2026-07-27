@@ -1,0 +1,203 @@
+{% extends 'layout.html' %}
+
+{% block styles %}
+<style>
+:root{--bg:#0d0d1a;--card:#12122a;--border:rgba(139,92,246,.2);--borderact:rgba(139,92,246,.5);--pur:#8b5cf6;--purl:#a78bfa;--purdim:rgba(139,92,246,.12);--txt:#e2e8f0;--muted:#94a3b8;--green:#10b981;}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;}
+.hero{background:linear-gradient(135deg,#0d0d1a 0%,#1a0a2e 50%,#0d0d1a 100%);border-bottom:1px solid var(--border);padding:2.5rem 0 1.5rem;text-align:center;}
+.hero h1{font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:.4rem;}
+.hero h1 span{color:var(--purl);}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color .2s,box-shadow .2s;cursor:pointer;}
+.chart-card:hover{border-color:var(--borderact);box-shadow:0 4px 20px rgba(139,92,246,.15);}
+.chart-card.expanded{border-color:var(--borderact);}
+.chart-header{padding:1rem 1.1rem .7rem;display:flex;align-items:flex-start;justify-content:space-between;}
+.chart-title{font-weight:600;font-size:.88rem;color:var(--txt);}
+.chart-subtitle{font-size:.72rem;color:var(--muted);margin-top:.15rem;}
+.cat-badge{font-size:.62rem;font-weight:700;padding:.15rem .5rem;border-radius:12px;text-transform:uppercase;letter-spacing:.05em;}
+.cat-0{background:rgba(99,102,241,.18);color:#818cf8;}
+.cat-1{background:rgba(20,184,166,.18);color:#2dd4bf;}
+.cat-2{background:rgba(245,158,11,.18);color:#f59e0b;}
+.cat-3{background:rgba(239,68,68,.18);color:#f87171;}
+.cat-4{background:rgba(16,185,129,.18);color:#34d399;}
+.chart-body{height:0;overflow:hidden;transition:height .3s ease;}
+.chart-body.open{height:300px;}
+.chart-placeholder{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:.82rem;}
+.filter-bar{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:1.5rem;}
+.f-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.35rem .9rem;border-radius:7px;font-size:.78rem;cursor:pointer;transition:all .15s;}
+.f-btn.act{background:var(--purdim);border-color:var(--pur);color:var(--purl);}
+input.search{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--txt);border-radius:8px;padding:.4rem .85rem;font-size:.82rem;width:200px;}
+input.search:focus{outline:none;border-color:var(--pur);}
+.embed-btn{font-size:.65rem;color:var(--muted);background:transparent;border:1px solid rgba(255,255,255,.08);padding:.15rem .5rem;border-radius:5px;cursor:pointer;transition:all .15s;}
+.embed-btn:hover{border-color:var(--pur);color:var(--purl);}
+</style>
+{% endblock %}
+
+{% block main %}
+<section class='hero'>
+  <div class='container'>
+    <h1>Economic <span>Chartbook</span></h1>
+    <p style='color:#94a3b8;font-size:1rem;max-width:540px;margin:.4rem auto 0;'>20+ embeddable macroeconomic charts powered by World Bank data. Click any chart to expand.</p>
+  </div>
+</section>
+
+<div class='container py-4'>
+  <div class='filter-bar'>
+    <button class='f-btn act' onclick="filterCat('',this)">All</button>
+    <button class='f-btn' onclick="filterCat('Growth',this)">Growth</button>
+    <button class='f-btn' onclick="filterCat('Prices',this)">Prices</button>
+    <button class='f-btn' onclick="filterCat('Labor',this)">Labor</button>
+    <button class='f-btn' onclick="filterCat('Trade',this)">Trade</button>
+    <button class='f-btn' onclick="filterCat('Social',this)">Social</button>
+    <input class='search' type='text' placeholder='Search charts...' oninput='searchCharts(this.value)'>
+  </div>
+  <div class='row g-3' id='chart-grid'></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src='https://cdn.plot.ly/plotly-2.26.0.min.js'></script>
+<script>
+var CHARTS=[
+  {id:'us-gdp-growth',title:'US GDP Growth',subtitle:'Annual % change',cat:'Growth',catIdx:0,indicator:'gdp_growth',country:'USA',color:'#8b5cf6'},
+  {id:'global-inflation',title:'Global Inflation',subtitle:'Consumer price index, % change',cat:'Prices',catIdx:1,indicator:'inflation',country:'WLD',color:'#ef4444'},
+  {id:'us-unemployment',title:'US Unemployment',subtitle:'% of labor force',cat:'Labor',catIdx:2,indicator:'unemployment',country:'USA',color:'#f59e0b'},
+  {id:'china-gdp',title:'China GDP Growth',subtitle:'Annual % change',cat:'Growth',catIdx:0,indicator:'gdp_growth',country:'CHN',color:'#3b82f6'},
+  {id:'eu-inflation',title:'Euro Area Inflation',subtitle:'Consumer prices, % change',cat:'Prices',catIdx:1,indicator:'inflation',country:'EUU',color:'#10b981'},
+  {id:'india-gdp',title:'India GDP Growth',subtitle:'Annual % change',cat:'Growth',catIdx:0,indicator:'gdp_growth',country:'IND',color:'#f97316'},
+  {id:'us-debt-gdp',title:'US Debt/GDP',subtitle:'Central government debt, % of GDP',cat:'Growth',catIdx:0,indicator:'debt_to_gdp',country:'USA',color:'#6366f1'},
+  {id:'world-trade',title:'World Trade Volume',subtitle:'Exports of goods and services, % GDP',cat:'Trade',catIdx:3,indicator:'exports_gdp',country:'WLD',color:'#14b8a6'},
+  {id:'us-inflation',title:'US Inflation',subtitle:'CPI annual % change',cat:'Prices',catIdx:1,indicator:'inflation',country:'USA',color:'#f43f5e'},
+  {id:'brazil-gdp',title:'Brazil GDP Growth',subtitle:'Annual % change',cat:'Growth',catIdx:0,indicator:'gdp_growth',country:'BRA',color:'#22c55e'},
+  {id:'global-unemp',title:'Global Unemployment',subtitle:'% of total labor force',cat:'Labor',catIdx:2,indicator:'unemployment',country:'WLD',color:'#eab308'},
+  {id:'us-life-exp',title:'US Life Expectancy',subtitle:'Years at birth',cat:'Social',catIdx:4,indicator:'life_expectancy',country:'USA',color:'#a78bfa'},
+  {id:'china-inflation',title:'China Inflation',subtitle:'CPI annual % change',cat:'Prices',catIdx:1,indicator:'inflation',country:'CHN',color:'#fb923c'},
+  {id:'ger-unemployment',title:'Germany Unemployment',subtitle:'% of labor force',cat:'Labor',catIdx:2,indicator:'unemployment',country:'DEU',color:'#60a5fa'},
+  {id:'uk-gdp',title:'UK GDP Growth',subtitle:'Annual % change',cat:'Growth',catIdx:0,indicator:'gdp_growth',country:'GBR',color:'#e879f9'},
+  {id:'japan-inflation',title:'Japan Inflation',subtitle:'CPI annual % change',cat:'Prices',catIdx:1,indicator:'inflation',country:'JPN',color:'#2dd4bf'},
+  {id:'world-fdi',title:'World FDI Inflows',subtitle:'% of GDP',cat:'Trade',catIdx:3,indicator:'foreign_direct_investment',country:'WLD',color:'#34d399'},
+  {id:'us-trade-balance',title:'US Current Account',subtitle:'% of GDP',cat:'Trade',catIdx:3,indicator:'current_account_balance_gdp',country:'USA',color:'#94a3b8'},
+  {id:'india-inflation',title:'India Inflation',subtitle:'CPI annual % change',cat:'Prices',catIdx:1,indicator:'inflation',country:'IND',color:'#fb7185'},
+  {id:'world-pop',title:'World Population Growth',subtitle:'Annual %',cat:'Social',catIdx:4,indicator:'population_growth',country:'WLD',color:'#c084fc'},
+  {id:'us-interest-rate',title:'US Interest Rate',subtitle:'Lending rate %',cat:'Prices',catIdx:1,indicator:'interest_rate',country:'USA',color:'#67e8f9'},
+  {id:'oecd-life-exp',title:'OECD Life Expectancy',subtitle:'Years at birth',cat:'Social',catIdx:4,indicator:'life_expectancy',country:'OED',color:'#86efac'}
+];
+
+var currentCat='', loadedCharts={}, expandedId=null;
+
+function renderGrid(charts){
+  var grid=document.getElementById('chart-grid');
+  grid.innerHTML='';
+  charts.forEach(ch=>{
+    grid.innerHTML+='<div class="col-md-6 col-xl-4" id="wrap-'+ch.id+'">' +
+      '<div class="chart-card" id="card-'+ch.id+'" onclick="toggleChart(\''+ch.id+'\')">' +
+      '<div class="chart-header">' +
+      '<div><div class="chart-title">'+ch.title+'</div><div class="chart-subtitle">'+ch.subtitle+'</div></div>' +
+      '<div style="display:flex;align-items:center;gap:6px;">' +
+      '<span class="cat-badge cat-'+ch.catIdx+'">'+ch.cat+'</span>' +
+      '<button class="embed-btn" onclick="copyEmbed(event, \''+ch.id+'\', \''+ch.country+'\')">&lt;/&gt; Embed</button>' +
+      '</div>' +
+      '</div>' +
+      '<div class="chart-body" id="body-'+ch.id+'">' +
+      '<div class="chart-placeholder" id="ph-'+ch.id+'">Click to load data</div>' +
+      '<div id="plt-'+ch.id+'" style="height:280px;display:none;"></div>' +
+      '</div></div></div>';
+  });
+}
+
+function copyEmbed(e, chartId, country){
+  e.stopPropagation();
+  var embedUrl = window.location.origin + '/chartbook/embed/' + chartId + '?country=' + country;
+  var iframeCode = '<iframe src="' + embedUrl + '" width="700" height="420" frameborder="0" style="border-radius:8px;"></iframe>';
+  
+  var btn = e.currentTarget;
+  var origText = btn.innerHTML;
+
+  navigator.clipboard.writeText(iframeCode).then(function() {
+    btn.innerHTML = '✓ Copied';
+    btn.style.borderColor = 'var(--green)';
+    btn.style.color = 'var(--green)';
+    setTimeout(function() {
+      btn.innerHTML = origText;
+      btn.style.borderColor = '';
+      btn.style.color = '';
+    }, 2000);
+  }).catch(function() {
+    prompt("Copy chart embed code:", iframeCode);
+  });
+}
+
+function filterCat(cat,btn){
+  currentCat=cat;
+  document.querySelectorAll('.f-btn').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  applyDisplay();
+}
+
+function searchCharts(q){
+  applyDisplay(q);
+}
+
+function applyDisplay(q){
+  var search=(q||document.querySelector('.search').value).toLowerCase();
+  CHARTS.forEach(ch=>{
+    var el=document.getElementById('wrap-'+ch.id);
+    if(!el)return;
+    var catOk=!currentCat||ch.cat===currentCat;
+    var qOk=!search||ch.title.toLowerCase().includes(search)||ch.subtitle.toLowerCase().includes(search)||ch.cat.toLowerCase().includes(search);
+    el.style.display=(catOk&&qOk)?'':'none';
+  });
+}
+
+function toggleChart(id){
+  var body=document.getElementById('body-'+id);
+  var card=document.getElementById('card-'+id);
+  var isOpen=body.classList.contains('open');
+  // Close all
+  document.querySelectorAll('.chart-body').forEach(b=>b.classList.remove('open'));
+  document.querySelectorAll('.chart-card').forEach(c=>c.classList.remove('expanded'));
+  if(!isOpen){
+    body.classList.add('open');
+    card.classList.add('expanded');
+    if(!loadedCharts[id]) loadChart(id);
+  }
+}
+
+function loadChart(id){
+  var ch=CHARTS.find(c=>c.id===id);
+  if(!ch)return;
+  var ph=document.getElementById('ph-'+id);
+  ph.textContent='Loading...';
+  fetch('/api/chartbook/'+ch.indicator+'/'+ch.country)
+    .then(r=>r.json())
+    .then(d=>{
+      ph.style.display='none';
+      var plt=document.getElementById('plt-'+id);
+      plt.style.display='block';
+      var pts=d.series||[];
+      var x=pts.map(p=>p.year), y=pts.map(p=>p.value);
+      var isFill=ch.cat==='Growth'||ch.cat==='Prices';
+      Plotly.newPlot(plt,[{
+        x,y,name:ch.title,
+        type:ch.cat==='Social'?'scatter':'scatter',
+        mode:'lines',
+        fill:isFill?'tozeroy':'none',
+        fillcolor:isFill?ch.color.replace('#','rgba(').replace(/(..)(..)(..)/,(a,r,g,b)=>parseInt(r,16)+','+parseInt(g,16)+','+parseInt(b,16))+',0.1)':'none',
+        line:{color:ch.color,width:2}
+      }],{
+        paper_bgcolor:'transparent',
+        plot_bgcolor:'rgba(255,255,255,.02)',
+        font:{color:'#94a3b8',size:11},
+        margin:{t:10,r:15,b:40,l:50},
+        xaxis:{gridcolor:'rgba(255,255,255,.06)'},
+        yaxis:{gridcolor:'rgba(255,255,255,.06)'},
+        showlegend:false
+      },{responsive:true,displayModeBar:false});
+      loadedCharts[id]=true;
+    })
+    .catch(()=>{ph.textContent='Failed to load. Check connection.';});
+}
+
+renderGrid(CHARTS);
+applyDisplay();
+</script>
+{% endblock %}

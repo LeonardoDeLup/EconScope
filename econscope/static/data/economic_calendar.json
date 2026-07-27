@@ -1,0 +1,1443 @@
+[
+  {
+    "date": "2025-01-10",
+    "event": "US Non-Farm Payrolls (Dec 2024)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report from the Bureau of Labor Statistics. Measures net change in employment, excluding farm workers.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-01-15",
+    "event": "US CPI (Dec 2024)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for December 2024 from the Bureau of Labor Statistics.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-01-29",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision. The committee sets the target range for the federal funds rate.",
+    "link": "/country/united-states/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-01-29",
+    "event": "US GDP Advance Estimate Q4 2024",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth for Q4 2024 from the Bureau of Economic Analysis.",
+    "link": "/country/united-states/gdp-growth/2000/2025"
+  },
+  {
+    "date": "2025-01-30",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank Governing Council interest rate decision and monetary policy statement.",
+    "link": "/country/germany/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-01-31",
+    "event": "US PCE Price Index (Dec 2024)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index \u2014 the Fed's preferred inflation measure.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-02-06",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee rate decision and inflation report.",
+    "link": "/country/united-kingdom/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-02-07",
+    "event": "US Non-Farm Payrolls (Jan 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report from the Bureau of Labor Statistics for January 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-02-12",
+    "event": "US CPI (Jan 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for January 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-02-28",
+    "event": "US PCE Price Index (Jan 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for January 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-03-06",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank Governing Council interest rate decision.",
+    "link": "/country/germany/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-03-07",
+    "event": "US Non-Farm Payrolls (Feb 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report from the Bureau of Labor Statistics for February 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-03-12",
+    "event": "US CPI (Feb 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for February 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-03-19",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision and updated Summary of Economic Projections (dot plot).",
+    "link": "/country/united-states/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-03-20",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee rate decision.",
+    "link": "/country/united-kingdom/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-03-28",
+    "event": "US PCE Price Index (Feb 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for February 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-04-04",
+    "event": "US Non-Farm Payrolls (Mar 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for March 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-04-10",
+    "event": "US CPI (Mar 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for March 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-04-17",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank Governing Council interest rate decision.",
+    "link": "/country/germany/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-04-30",
+    "event": "US GDP Advance Estimate Q1 2025",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth for Q1 2025.",
+    "link": "/country/united-states/gdp-growth/2000/2025"
+  },
+  {
+    "date": "2025-04-30",
+    "event": "US PCE Price Index (Mar 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for March 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-05-02",
+    "event": "US Non-Farm Payrolls (Apr 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for April 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-05-07",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision.",
+    "link": "/country/united-states/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-05-08",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee rate decision with Monetary Policy Report.",
+    "link": "/country/united-kingdom/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-05-13",
+    "event": "US CPI (Apr 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for April 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-05-30",
+    "event": "US PCE Price Index (Apr 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for April 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-06-05",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank rate decision with updated economic projections.",
+    "link": "/country/germany/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-06-06",
+    "event": "US Non-Farm Payrolls (May 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for May 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-06-11",
+    "event": "US CPI (May 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for May 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-06-18",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "FOMC rate decision with updated Summary of Economic Projections.",
+    "link": "/country/united-states/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-06-19",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee rate decision.",
+    "link": "/country/united-kingdom/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-06-27",
+    "event": "US PCE Price Index (May 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for May 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-07-03",
+    "event": "US Non-Farm Payrolls (Jun 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for June 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-07-15",
+    "event": "US CPI (Jun 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for June 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-07-24",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank Governing Council rate decision.",
+    "link": "/country/germany/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-07-30",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision.",
+    "link": "/country/united-states/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-07-30",
+    "event": "US GDP Advance Estimate Q2 2025",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth for Q2 2025.",
+    "link": "/country/united-states/gdp-growth/2000/2025"
+  },
+  {
+    "date": "2025-07-31",
+    "event": "US PCE Price Index (Jun 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for June 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-08-01",
+    "event": "US Non-Farm Payrolls (Jul 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for July 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-08-07",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England MPC rate decision with Monetary Policy Report.",
+    "link": "/country/united-kingdom/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-08-12",
+    "event": "US CPI (Jul 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for July 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-08-29",
+    "event": "US PCE Price Index (Jul 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for July 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-09-05",
+    "event": "US Non-Farm Payrolls (Aug 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for August 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-09-10",
+    "event": "US CPI (Aug 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for August 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-09-11",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank rate decision with updated projections.",
+    "link": "/country/germany/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-09-17",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "FOMC rate decision with updated Summary of Economic Projections.",
+    "link": "/country/united-states/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-09-18",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee rate decision.",
+    "link": "/country/united-kingdom/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-09-26",
+    "event": "US PCE Price Index (Aug 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for August 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-10-03",
+    "event": "US Non-Farm Payrolls (Sep 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for September 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-10-15",
+    "event": "US CPI (Sep 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for September 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-10-29",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision.",
+    "link": "/country/united-states/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-10-29",
+    "event": "US GDP Advance Estimate Q3 2025",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth for Q3 2025.",
+    "link": "/country/united-states/gdp-growth/2000/2025"
+  },
+  {
+    "date": "2025-10-30",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank Governing Council rate decision.",
+    "link": "/country/germany/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-10-31",
+    "event": "US PCE Price Index (Sep 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for September 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-11-06",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England MPC rate decision with Monetary Policy Report.",
+    "link": "/country/united-kingdom/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-11-07",
+    "event": "US Non-Farm Payrolls (Oct 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for October 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-11-12",
+    "event": "US CPI (Oct 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for October 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-11-26",
+    "event": "US PCE Price Index (Oct 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for October 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-12-05",
+    "event": "US Non-Farm Payrolls (Nov 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for November 2025.",
+    "link": "/country/united-states/unemployment/2000/2025"
+  },
+  {
+    "date": "2025-12-10",
+    "event": "US CPI (Nov 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for November 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2025-12-10",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "FOMC rate decision with updated Summary of Economic Projections (final meeting of 2025).",
+    "link": "/country/united-states/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-12-18",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "ECB Governing Council final rate decision and projections for 2025.",
+    "link": "/country/germany/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-12-18",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England MPC final rate decision of 2025.",
+    "link": "/country/united-kingdom/interest-rate/2000/2025"
+  },
+  {
+    "date": "2025-12-19",
+    "event": "US PCE Price Index (Nov 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for November 2025.",
+    "link": "/country/united-states/inflation/2000/2025"
+  },
+  {
+    "date": "2026-01-09",
+    "event": "US Non-Farm Payrolls (Dec 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for December 2025.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-01-14",
+    "event": "US CPI (Dec 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for December 2025.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-01-28",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "First FOMC meeting of 2026. Rate decision and forward guidance.",
+    "link": "/country/united-states/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-01-29",
+    "event": "US GDP Advance Estimate Q4 2025",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth for Q4 2025.",
+    "link": "/country/united-states/gdp-growth/2000/2026"
+  },
+  {
+    "date": "2026-01-29",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "First ECB Governing Council meeting of 2026.",
+    "link": "/country/germany/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-01-30",
+    "event": "US PCE Price Index (Dec 2025)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for December 2025.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-02-05",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "First Bank of England MPC decision of 2026.",
+    "link": "/country/united-kingdom/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-02-06",
+    "event": "US Non-Farm Payrolls (Jan 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for January 2026.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-02-11",
+    "event": "US CPI (Jan 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for January 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-03-05",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "ECB Governing Council rate decision with updated economic projections.",
+    "link": "/country/germany/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-03-06",
+    "event": "US Non-Farm Payrolls (Feb 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for February 2026.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-03-11",
+    "event": "US CPI (Feb 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for February 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-03-18",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "FOMC rate decision with updated Summary of Economic Projections.",
+    "link": "/country/united-states/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-03-19",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England MPC rate decision.",
+    "link": "/country/united-kingdom/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-03-25",
+    "event": "US Consumer Confidence (Mar 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "confidence",
+    "importance": "medium",
+    "description": "Conference Board monthly survey of consumer attitudes on current and future economic conditions.",
+    "link": "/country/united-states/gdp/2000/2026"
+  },
+  {
+    "date": "2026-03-26",
+    "event": "US GDP Final Q4 2025",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "Third and final estimate of US GDP growth in Q4 2025.",
+    "link": "/country/united-states/gdp/2000/2026"
+  },
+  {
+    "date": "2026-03-27",
+    "event": "US PCE Inflation (Feb 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index \u2014 the Fed preferred inflation gauge.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-04-03",
+    "event": "US Non-Farm Payrolls (Mar 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report from the Bureau of Labor Statistics.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-04-10",
+    "event": "US CPI Inflation (Mar 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index \u2014 measures change in the price level of consumer goods and services.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-04-14",
+    "event": "Eurozone Industrial Production (Feb 2026)",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "industry",
+    "importance": "medium",
+    "description": "Monthly output from eurozone factories and industrial facilities.",
+    "link": "/country/germany/gdp/2000/2026"
+  },
+  {
+    "date": "2026-04-16",
+    "event": "ECB Interest Rate Decision (Apr 2026)",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "monetary_policy",
+    "importance": "high",
+    "description": "European Central Bank policy rate decision and press conference.",
+    "link": "/country/germany/inflation/2000/2026"
+  },
+  {
+    "date": "2026-04-17",
+    "event": "US Retail Sales (Mar 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "consumption",
+    "importance": "high",
+    "description": "Monthly measure of consumer spending at US retail and food service establishments.",
+    "link": "/country/united-states/gdp/2000/2026"
+  },
+  {
+    "date": "2026-04-22",
+    "event": "UK CPI Inflation (Mar 2026)",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "inflation",
+    "importance": "high",
+    "description": "UK Consumer Price Index \u2014 headline and core inflation.",
+    "link": "/country/united-kingdom/inflation/2000/2026"
+  },
+  {
+    "date": "2026-04-29",
+    "event": "US GDP Advance Q1 2026",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth in Q1 2026.",
+    "link": "/country/united-states/gdp/2000/2026"
+  },
+  {
+    "date": "2026-04-30",
+    "event": "Eurozone GDP Flash Q1 2026",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "gdp",
+    "importance": "high",
+    "description": "Eurostat flash estimate of eurozone GDP growth in Q1 2026.",
+    "link": "/country/germany/gdp/2000/2026"
+  },
+  {
+    "date": "2026-05-01",
+    "event": "US Non-Farm Payrolls (Apr 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly US jobs report from the Bureau of Labor Statistics.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-05-07",
+    "event": "Bank of England Rate Decision (May 2026)",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "monetary_policy",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee interest rate decision.",
+    "link": "/country/united-kingdom/inflation/2000/2026"
+  },
+  {
+    "date": "2026-05-13",
+    "event": "US CPI Inflation (Apr 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index for April 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-06-06",
+    "event": "US Non-Farm Payrolls (May 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report from the Bureau of Labor Statistics.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-06-10",
+    "event": "US CPI Inflation (May 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index for May 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-06-18",
+    "event": "FOMC Interest Rate Decision (Jun 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "monetary_policy",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision and Summary of Economic Projections (dot plot).",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-07-02",
+    "event": "US Non-Farm Payrolls (Jun 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report from the Bureau of Labor Statistics.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-07-15",
+    "event": "US CPI Inflation (Jun 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index for June 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-07-29",
+    "event": "FOMC Interest Rate Decision (Jul 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "monetary_policy",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-09-17",
+    "event": "FOMC Interest Rate Decision (Sep 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "monetary_policy",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision and Summary of Economic Projections.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-11-05",
+    "event": "FOMC Interest Rate Decision (Nov 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "monetary_policy",
+    "importance": "high",
+    "description": "Federal Open Market Committee rate decision.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-12-17",
+    "event": "FOMC Interest Rate Decision (Dec 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "monetary_policy",
+    "importance": "high",
+    "description": "Final FOMC meeting of 2026. Rate decision and updated dot plot projections.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-07-23",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank Governing Council interest rate decision and policy statement.",
+    "link": "/country/germany/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-07-30",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England MPC rate decision accompanied by the quarterly Monetary Policy Report.",
+    "link": "/country/united-kingdom/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-07-30",
+    "event": "US GDP Advance Estimate Q2 2026",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth for Q2 2026 from the Bureau of Economic Analysis.",
+    "link": "/country/united-states/gdp-growth/2000/2026"
+  },
+  {
+    "date": "2026-07-30",
+    "event": "US PCE Price Index (Jun 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index — the Fed's preferred inflation measure.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-08-07",
+    "event": "US Non-Farm Payrolls (Jul 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly employment situation report from the Bureau of Labor Statistics for July 2026.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-08-12",
+    "event": "US CPI (Jul 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for July 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-08-26",
+    "event": "US PCE Price Index (Jul 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for July 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-09-04",
+    "event": "US Non-Farm Payrolls (Aug 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for August 2026.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-09-10",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank rate decision with updated staff macroeconomic projections.",
+    "link": "/country/germany/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-09-11",
+    "event": "US CPI (Aug 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for August 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-09-16",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "FOMC interest rate decision with updated Summary of Economic Projections and press conference.",
+    "link": "/country/united-states/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-09-17",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee interest rate decision.",
+    "link": "/country/united-kingdom/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-09-30",
+    "event": "US PCE Price Index (Aug 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for August 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-10-02",
+    "event": "US Non-Farm Payrolls (Sep 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for September 2026.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-10-14",
+    "event": "US CPI (Sep 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for September 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-10-28",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Federal Open Market Committee policy rate decision.",
+    "link": "/country/united-states/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-10-29",
+    "event": "US GDP Advance Estimate Q3 2026",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth for Q3 2026.",
+    "link": "/country/united-states/gdp-growth/2000/2026"
+  },
+  {
+    "date": "2026-10-29",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank Governing Council interest rate decision.",
+    "link": "/country/germany/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-10-29",
+    "event": "US PCE Price Index (Sep 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for September 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-11-05",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England MPC rate decision with Monetary Policy Report.",
+    "link": "/country/united-kingdom/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-11-06",
+    "event": "US Non-Farm Payrolls (Oct 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for October 2026.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-11-10",
+    "event": "US CPI (Oct 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for October 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-11-25",
+    "event": "US PCE Price Index (Oct 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for October 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-12-04",
+    "event": "US Non-Farm Payrolls (Nov 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for November 2026.",
+    "link": "/country/united-states/unemployment/2000/2026"
+  },
+  {
+    "date": "2026-12-09",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Final FOMC meeting of 2026. Rate decision and updated dot plot projections.",
+    "link": "/country/united-states/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-12-10",
+    "event": "US CPI (Nov 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for November 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2026-12-17",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank final rate decision of 2026 and updated economic projections.",
+    "link": "/country/germany/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-12-17",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee final rate decision of 2026.",
+    "link": "/country/united-kingdom/interest-rate/2000/2026"
+  },
+  {
+    "date": "2026-12-23",
+    "event": "US PCE Price Index (Nov 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for November 2026.",
+    "link": "/country/united-states/inflation/2000/2026"
+  },
+  {
+    "date": "2027-01-08",
+    "event": "US Non-Farm Payrolls (Dec 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for December 2026.",
+    "link": "/country/united-states/unemployment/2000/2027"
+  },
+  {
+    "date": "2027-01-13",
+    "event": "US CPI (Dec 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for December 2026.",
+    "link": "/country/united-states/inflation/2000/2027"
+  },
+  {
+    "date": "2027-01-27",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "First FOMC interest rate decision of 2027.",
+    "link": "/country/united-states/interest-rate/2000/2027"
+  },
+  {
+    "date": "2027-01-28",
+    "event": "US GDP Advance Estimate Q4 2026",
+    "country": "US",
+    "country_code": "USA",
+    "type": "gdp",
+    "importance": "high",
+    "description": "First advance estimate of US GDP growth for Q4 2026.",
+    "link": "/country/united-states/gdp-growth/2000/2027"
+  },
+  {
+    "date": "2027-01-28",
+    "event": "US PCE Price Index (Dec 2026)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Personal Consumption Expenditures price index for December 2026.",
+    "link": "/country/united-states/inflation/2000/2027"
+  },
+  {
+    "date": "2027-02-04",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "First European Central Bank Governing Council rate decision of 2027.",
+    "link": "/country/germany/interest-rate/2000/2027"
+  },
+  {
+    "date": "2027-02-04",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "First Bank of England MPC rate decision of 2027 with Monetary Policy Report.",
+    "link": "/country/united-kingdom/interest-rate/2000/2027"
+  },
+  {
+    "date": "2027-02-05",
+    "event": "US Non-Farm Payrolls (Jan 2027)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for January 2027.",
+    "link": "/country/united-states/unemployment/2000/2027"
+  },
+  {
+    "date": "2027-02-10",
+    "event": "US CPI (Jan 2027)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for January 2027.",
+    "link": "/country/united-states/inflation/2000/2027"
+  },
+  {
+    "date": "2027-03-05",
+    "event": "US Non-Farm Payrolls (Feb 2027)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "employment",
+    "importance": "high",
+    "description": "Monthly jobs report for February 2027.",
+    "link": "/country/united-states/unemployment/2000/2027"
+  },
+  {
+    "date": "2027-03-10",
+    "event": "US CPI (Feb 2027)",
+    "country": "US",
+    "country_code": "USA",
+    "type": "inflation",
+    "importance": "high",
+    "description": "Consumer Price Index release for February 2027.",
+    "link": "/country/united-states/inflation/2000/2027"
+  },
+  {
+    "date": "2027-03-17",
+    "event": "FOMC Meeting Decision",
+    "country": "US",
+    "country_code": "USA",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "FOMC interest rate decision with updated Summary of Economic Projections.",
+    "link": "/country/united-states/interest-rate/2000/2027"
+  },
+  {
+    "date": "2027-03-18",
+    "event": "ECB Rate Decision",
+    "country": "EU",
+    "country_code": "EUZ",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "European Central Bank Governing Council rate decision with updated projections.",
+    "link": "/country/germany/interest-rate/2000/2027"
+  },
+  {
+    "date": "2027-03-18",
+    "event": "Bank of England Rate Decision",
+    "country": "UK",
+    "country_code": "GBR",
+    "type": "central_bank",
+    "importance": "high",
+    "description": "Bank of England Monetary Policy Committee rate decision.",
+    "link": "/country/united-kingdom/interest-rate/2000/2027"
+  }
+]
+

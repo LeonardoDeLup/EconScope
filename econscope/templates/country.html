@@ -1,0 +1,492 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    {% if meta_title %}{{ meta_title }}{% else %}{{ country }} Economic Data{% endif %}
+{% endblock %}
+
+{% block meta_description %}
+    {% if meta_description %}
+        <meta name="description" content="{{ meta_description }}">
+    {% endif %}
+{% endblock %}
+
+{% block styles %}
+<style>
+/* ── Hero ─────────────────────────────────────────────── */
+.ctry-hero {
+    background: linear-gradient(135deg,rgba(139,92,246,.13) 0%,rgba(34,211,238,.08) 100%);
+    border: 1px solid var(--es-border);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+}
+.ctry-hero::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 160px; height: 160px;
+    background: radial-gradient(circle,rgba(139,92,246,.18) 0%,transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.ctry-flag { font-size: 2.75rem; line-height: 1; flex-shrink: 0; }
+.ctry-name {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: var(--es-txt);
+    margin: 0 0 .15rem;
+}
+.ctry-sub { font-size: .85rem; color: var(--es-muted); }
+
+/* ── Health score ring ────────────────────────────────── */
+.health-ring {
+    width: 68px; height: 68px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    border: 3px solid rgba(255,255,255,.12);
+    transition: background .4s, box-shadow .4s;
+}
+.health-ring-label { font-size: .72rem; color: var(--es-muted); margin-top: .3rem; text-align: center; }
+
+/* ── KPI strip ────────────────────────────────────────── */
+.kpi-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75rem;
+    margin-bottom: 1.5rem;
+}
+.kpi-chip {
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 10px;
+    padding: .65rem 1rem;
+    min-width: 130px;
+    flex: 1 1 130px;
+    transition: border-color .2s;
+}
+.kpi-chip:hover { border-color: rgba(139,92,246,.4); }
+.kpi-chip-label { font-size: .74rem; color: var(--es-muted); margin-bottom: .25rem; }
+.kpi-chip-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--es-txt);
+    line-height: 1.1;
+}
+.kpi-chip-unit { font-size: .72rem; color: var(--es-muted); margin-top: .1rem; }
+.kpi-chip-rank {
+    font-size: .7rem;
+    color: var(--es-purl);
+    margin-top: .2rem;
+    font-weight: 500;
+}
+
+/* ── Layout controls ──────────────────────────────────── */
+.layout-controls {
+    display: flex;
+    gap: .6rem;
+    justify-content: flex-end;
+    margin-bottom: 1.25rem;
+}
+.btn-layout {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 8px;
+    padding: .45rem .9rem;
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--es-muted);
+    cursor: pointer;
+    transition: all .18s;
+}
+.btn-layout:hover { border-color: var(--es-pur); color: var(--es-pur); }
+.btn-layout.active {
+    border-color: var(--es-pur);
+    color: var(--es-pur);
+    background: rgba(139,92,246,.1);
+}
+
+/* ── Chart cards ──────────────────────────────────────── */
+.cmp-card {
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.1rem;
+    transition: border-color .2s;
+}
+.cmp-card:hover { border-color: rgba(139,92,246,.35); }
+.cmp-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem 1.1rem;
+    border-bottom: 1px solid var(--es-border);
+    gap: .75rem;
+}
+.cmp-card-title {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--es-txt);
+    margin: 0;
+    flex: 1;
+}
+.cmp-card-unit { font-size: .78rem; font-weight: 400; color: var(--es-muted); margin-left: .35rem; }
+.rank-badge {
+    font-size: .72rem;
+    color: var(--es-purl);
+    background: rgba(139,92,246,.12);
+    border: 1px solid rgba(139,92,246,.25);
+    border-radius: 20px;
+    padding: .15rem .6rem;
+    white-space: nowrap;
+    font-weight: 500;
+}
+.drag-handle {
+    cursor: grab;
+    opacity: .35;
+    transition: opacity .2s;
+    flex-shrink: 0;
+    padding: 4px;
+}
+.drag-handle:hover { opacity: .8; }
+.cmp-card-body { padding: .25rem .5rem .5rem; }
+
+/* ── No-data ──────────────────────────────────────────── */
+.no-data-placeholder {
+    padding: 2.5rem;
+    text-align: center;
+    color: var(--es-muted);
+    font-size: .88rem;
+}
+
+/* ── Grid mode ────────────────────────────────────────── */
+#graphGrid { display: flex; flex-direction: column; }
+#graphGrid.grid-mode {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+}
+#graphGrid.grid-mode .graph-resizable {
+    flex: 1 1 calc(50% - .55rem);
+    min-width: 300px;
+}
+#graphGrid.grid-mode .cmp-card { margin-bottom: 0; }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid py-4 px-3 px-md-4">
+
+    <!-- ── Hero ─────────────────────────────────────────── -->
+    <div class="ctry-hero mb-4">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="ctry-flag" id="heroFlag">🌐</span>
+                <div>
+                    <h1 class="ctry-name">{{ country }}</h1>
+                    <p class="ctry-sub mb-0">{{ country_code }} &middot; Economic Data &middot; {{ indicators|length }} indicator{{ 's' if indicators|length != 1 else '' }}</p>
+                </div>
+            </div>
+            <div class="text-center" id="healthWrapper" style="display:none!important">
+                <div class="health-ring" id="healthRing" style="background:#374151;">—</div>
+                <div class="health-ring-label">Health Score</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── KPI strip ────────────────────────────────────── -->
+    <div class="kpi-strip" id="kpiStrip">
+        {% for indicator in indicators %}
+        <div class="kpi-chip">
+            <div class="kpi-chip-label">{{ indicator.replace('_',' ').title() }}</div>
+            <div class="kpi-chip-value" id="kpi_{{ indicator }}">—</div>
+            <div class="kpi-chip-unit">{{ units[indicator] }}</div>
+            <div class="kpi-chip-rank" id="rank_{{ indicator }}"></div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- ── Layout controls ──────────────────────────────── -->
+    <div class="layout-controls">
+        <button id="btn-col" class="btn-layout active" onclick="setLayout('column')">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="0" y="0" width="16" height="3" rx="1.5"/>
+                <rect x="0" y="6.5" width="16" height="3" rx="1.5"/>
+                <rect x="0" y="13" width="16" height="3" rx="1.5"/>
+            </svg>
+            Column
+        </button>
+        <button id="btn-grid" class="btn-layout" onclick="setLayout('grid')">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="0" y="0" width="7" height="7" rx="1.5"/>
+                <rect x="9" y="0" width="7" height="7" rx="1.5"/>
+                <rect x="0" y="9" width="7" height="7" rx="1.5"/>
+                <rect x="9" y="9" width="7" height="7" rx="1.5"/>
+            </svg>
+            2-Column
+        </button>
+    </div>
+
+    <!-- ── Charts ───────────────────────────────────────── -->
+    <div id="graphGrid">
+        {% for indicator in indicators %}
+        <div id="resizable_{{ indicator }}" class="graph-resizable"
+             ondragover="allowDrop(event)" ondrop="drop(event)">
+            <div class="cmp-card">
+                <div class="cmp-card-header">
+                    <h6 class="cmp-card-title">
+                        {{ indicator.replace('_',' ').title() }}
+                        <span class="cmp-card-unit">{% if units[indicator] %}({{ units[indicator] }}){% endif %}</span>
+                    </h6>
+                    <span class="rank-badge d-none" id="rankbadge_{{ indicator }}"></span>
+                    <div class="drag-handle"
+                         draggable="true"
+                         ondragstart="dragStart(event,'resizable_{{ indicator }}')">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="color:var(--es-muted)">
+                            <circle cx="5" cy="4" r="1.2"/><circle cx="11" cy="4" r="1.2"/>
+                            <circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/>
+                            <circle cx="5" cy="12" r="1.2"/><circle cx="11" cy="12" r="1.2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="cmp-card-body">
+                    <div id="graph_{{ indicator }}" style="min-height:300px;"></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const COUNTRY_CODE       = "{{ country_code }}";
+    const COUNTRY_CODE_ALPHA2 = "{{ country_code_alpha2 }}";
+    const COUNTRY_NAME       = "{{ country }}";
+    const years              = {{ years | list }};
+    const units              = {{ units | tojson }};
+
+    /* ── Flag emoji from ISO2 code ── */
+    function flagEmoji(code2) {
+        return code2.toUpperCase().split('').map(c =>
+            String.fromCodePoint(127397 + c.charCodeAt(0))
+        ).join('');
+    }
+    document.getElementById('heroFlag').textContent = flagEmoji(COUNTRY_CODE_ALPHA2);
+
+    /* ── Fetch health score (non-blocking) ── */
+    fetch('/api/country-profile/' + COUNTRY_CODE_ALPHA2)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => {
+            if (!d) return;
+            const score  = d.health_score;
+            const ring   = document.getElementById('healthRing');
+            const wrapper = document.getElementById('healthWrapper');
+            if (score != null) {
+                ring.textContent = Math.round(score);
+                const color = score >= 70 ? '#10b981' : score >= 50 ? '#f59e0b' : '#ef4444';
+                ring.style.background = color;
+                ring.style.boxShadow  = `0 0 0 4px ${color}25`;
+                wrapper.style.removeProperty('display');
+            }
+        })
+        .catch(() => {});
+
+    /* ── Chart data (from Jinja) ── */
+    {% for indicator in indicators %}
+    (function () {
+        const ind       = '{{ indicator }}';
+        const full_data = {{ data_series[indicator] | tojson }};
+        const container = document.getElementById('graph_' + ind);
+
+        if (!full_data || !full_data.length) {
+            container.innerHTML = `
+              <div class="no-data-placeholder">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.35;margin-bottom:.75rem">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <p style="margin:0">No World Bank data available for {{ country }}</p>
+              </div>`;
+            return;
+        }
+
+        const historical = [];
+        const forecast   = [];
+        let latestRankYear = null;
+        let latestRank     = null;
+        let latestValue    = null;
+        let latestYear     = null;
+
+        full_data.forEach(pt => {
+            const dp = { x: pt.year, y: pt.value };
+            if (pt.type === 'historical') {
+                historical.push(dp);
+                if (pt.value != null && (latestYear === null || pt.year > latestYear)) {
+                    latestYear  = pt.year;
+                    latestValue = pt.value;
+                }
+                if (pt.ranking && Object.keys(pt.ranking).length > 0) {
+                    if (!latestRankYear || pt.year > latestRankYear) {
+                        latestRankYear = pt.year;
+                        latestRank     = pt.ranking;
+                    }
+                }
+            } else if (pt.type === 'forecast') {
+                forecast.push(dp);
+            }
+        });
+
+        /* Stitch historical → forecast */
+        if (historical.length && forecast.length) {
+            historical.sort((a,b) => a.x - b.x);
+            forecast.sort((a,b) => a.x - b.x);
+            const last = historical[historical.length - 1];
+            if (forecast[0].x !== last.x) forecast.unshift(last);
+        }
+
+        /* Populate KPI chip */
+        if (latestValue != null) {
+            let display;
+            const unit = units[ind] || '';
+            if (unit === '$' || ind.includes('gdp') && !ind.includes('growth') && !ind.includes('per'))
+                display = Math.abs(latestValue) >= 1e12 ? (latestValue/1e12).toFixed(1)+'T'
+                        : Math.abs(latestValue) >= 1e9  ? (latestValue/1e9).toFixed(1)+'B'
+                        : Math.abs(latestValue) >= 1e6  ? (latestValue/1e6).toFixed(1)+'M'
+                        : latestValue.toLocaleString(undefined,{maximumFractionDigits:1});
+            else
+                display = parseFloat(latestValue).toLocaleString(undefined,{maximumFractionDigits:2});
+            const kpiEl = document.getElementById('kpi_' + ind);
+            if (kpiEl) kpiEl.textContent = display;
+        }
+
+        /* Populate rank badge */
+        if (latestRank) {
+            const rankEl  = document.getElementById('rank_' + ind);
+            const badgeEl = document.getElementById('rankbadge_' + ind);
+            const txt = `#${latestRank.rank} of ${latestRank.total} (${latestRankYear})`;
+            if (rankEl)  rankEl.textContent  = txt;
+            if (badgeEl) { badgeEl.textContent = txt; badgeEl.classList.remove('d-none'); }
+        }
+
+        /* Render chart */
+        new ApexCharts(container, {
+            series: [
+                { name: 'Historical', data: historical, type: 'area' },
+                { name: 'Forecast',   data: forecast,   type: 'line' }
+            ],
+            chart: {
+                height: 310,
+                type: 'line',
+                background: 'transparent',
+                foreColor: '#9ca3af',
+                zoom: { enabled: true },
+                toolbar: {
+                    show: true,
+                    tools: { download: true, selection: false, zoom: true,
+                             zoomin: true, zoomout: true, pan: false, reset: true }
+                },
+                animations: { enabled: false }
+            },
+            theme: { mode: 'dark' },
+            colors: ['#8b5cf6', '#8b5cf6'],
+            dataLabels: { enabled: false },
+            stroke: {
+                curve: ['smooth', 'smooth'],
+                width: [2.5, 2],
+                dashArray: [0, 6]
+            },
+            fill: {
+                type: ['gradient', 'solid'],
+                gradient: {
+                    shade: 'dark',
+                    type: 'vertical',
+                    shadeIntensity: .4,
+                    gradientToColors: ['#22d3ee'],
+                    inverseColors: false,
+                    opacityFrom: .55,
+                    opacityTo: .05,
+                    stops: [0, 90, 100]
+                }
+            },
+            grid: {
+                borderColor: 'rgba(255,255,255,0.06)',
+                strokeDashArray: 4
+            },
+            xaxis: {
+                type: 'numeric',
+                labels: {
+                    formatter: v => Math.round(v),
+                    style: { colors: '#6b7280', fontSize: '11px' }
+                },
+                axisBorder: { color: 'rgba(255,255,255,0.08)' },
+                axisTicks: { color: 'rgba(255,255,255,0.08)' }
+            },
+            yaxis: {
+                labels: {
+                    style: { colors: '#6b7280', fontSize: '11px' },
+                    formatter: v => {
+                        if (v == null) return 'N/A';
+                        if (Math.abs(v) >= 1e12) return (v/1e12).toFixed(1)+'T';
+                        if (Math.abs(v) >= 1e9)  return (v/1e9).toFixed(1)+'B';
+                        if (Math.abs(v) >= 1e6)  return (v/1e6).toFixed(1)+'M';
+                        return v.toLocaleString(undefined,{maximumFractionDigits:2});
+                    }
+                }
+            },
+            legend: {
+                position: 'top',
+                horizontalAlign: 'left',
+                fontSize: '12px',
+                fontFamily: 'Inter, sans-serif',
+                markers: { width: 10, height: 10, radius: 3 },
+                itemMargin: { horizontal: 10 }
+            },
+            tooltip: {
+                theme: 'dark',
+                x: { formatter: v => 'Year ' + Math.round(v) }
+            }
+        }).render();
+    })();
+    {% endfor %}
+
+    /* ── Drag & drop ── */
+    function dragStart(e, id) {
+        e.dataTransfer.setData('text/plain', id);
+        e.dataTransfer.effectAllowed = 'move';
+    }
+    function allowDrop(e) { e.preventDefault(); }
+    function drop(e) {
+        e.preventDefault();
+        const id  = e.dataTransfer.getData('text/plain');
+        const src = document.getElementById(id);
+        const tgt = e.currentTarget;
+        if (src && tgt && src !== tgt) tgt.parentNode.insertBefore(src, tgt);
+    }
+    window.dragStart = dragStart;
+    window.allowDrop = allowDrop;
+    window.drop      = drop;
+
+    /* ── Layout toggle ── */
+    window.setLayout = function(mode) {
+        const grid = document.getElementById('graphGrid');
+        document.getElementById('btn-col').classList.toggle('active',  mode === 'column');
+        document.getElementById('btn-grid').classList.toggle('active', mode === 'grid');
+        mode === 'grid' ? grid.classList.add('grid-mode') : grid.classList.remove('grid-mode');
+    };
+});
+</script>
+{% endblock %}

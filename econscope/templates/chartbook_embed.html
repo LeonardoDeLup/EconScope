@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+
+{% block styles %}
+<style>
+/* ===== Dark theme overrides for this page ===== */
+.card, .card-body, .card-header, .card-footer {
+  background: rgba(255,255,255,0.05) !important;
+  border-color: rgba(255,255,255,0.1) !important;
+  color: #e0e0e0 !important;
+}
+h1,h2,h3,h4,h5,h6,
+.card-title, .card-subtitle { color: #f0f0f0 !important; }
+p, span, li, td, th, label, small,
+.form-label, .form-text { color: #d0d0d0 !important; }
+.text-muted { color: rgba(255,255,255,0.55) !important; }
+.text-dark { color: #e0e0e0 !important; }
+.form-control, .form-select, .form-range, .input-group-text {
+  background-color: #0d0d1a !important;
+  color: #e0e0e0 !important;
+  border-color: rgba(255,255,255,0.2) !important;
+}
+.form-control::placeholder { color: rgba(255,255,255,0.35) !important; }
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: #e0e0e0;
+  --bs-table-border-color: rgba(255,255,255,0.1);
+  --bs-table-striped-bg: rgba(255,255,255,0.04);
+  --bs-table-hover-bg: rgba(255,255,255,0.07);
+}
+.table thead th { color: #a78bfa !important; border-bottom-color: rgba(107,70,193,0.4) !important; }
+.badge.bg-light, .badge.text-bg-light { background-color: rgba(255,255,255,0.12) !important; color: #e0e0e0 !important; }
+.badge.bg-secondary { background-color: rgba(107,70,193,0.4) !important; }
+.bg-light, .bg-white { background-color: rgba(255,255,255,0.05) !important; }
+.border, .border-0 ~ *, [class*='border-'] { border-color: rgba(255,255,255,0.1) !important; }
+.alert-info { background: rgba(107,70,193,0.2) !important; border-color: rgba(107,70,193,0.4) !important; color: #d0b0ff !important; }
+.progress { background-color: rgba(255,255,255,0.1) !important; }
+.list-group-item { background: rgba(255,255,255,0.04) !important; border-color: rgba(255,255,255,0.08) !important; color: #e0e0e0 !important; }
+.dropdown-menu { background: #16213e !important; border-color: rgba(255,255,255,0.15) !important; }
+.dropdown-item { color: #e0e0e0 !important; }
+.dropdown-item:hover { background: rgba(167,139,250,0.15) !important; }
+/* Plotly / chart containers */
+.js-plotly-plot { background: transparent !important; }
+</style>
+{% endblock %}
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ chart.title }} — EconScope</title>
+  <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+  <style>
+    body { margin: 0; padding: 8px; font-family: Inter, sans-serif; background: #fff; }
+    #chart { width: 100%; height: calc(100vh - 40px); min-height: 300px; }
+    .footer { font-size: 11px; color: #888; text-align: right; padding: 2px 4px; }
+  </style>
+</head>
+<body>
+  <div id="chart"></div>
+  <div class="footer">
+    <a href="https://econscope.xyz/chartbook" target="_blank" style="color:#6c757d;text-decoration:none;">
+      EconScope · World Bank Data
+    </a>
+  </div>
+  <script>
+  const CHART_ID = "{{ chart.id }}";
+  const COUNTRY  = "{{ country }}";
+  const YEARS    = "{{ years }}";
+
+  fetch(`/api/chartbook/data/${CHART_ID}?country=${COUNTRY}&years=${YEARS}`)
+    .then(r => r.json())
+    .then(data => {
+      if (data.error) { document.getElementById('chart').innerHTML = '<p style="color:#dc3545;padding:1rem">' + data.error + '</p>'; return; }
+      const colors = ['#0d6efd','#dc3545','#198754','#fd7e14'];
+      const traces = data.series.map((s, i) => {
+        if (data.chart_type === 'bar') return {x:s.x, y:s.y, name:s.name, type:'bar', marker:{color:colors[i%colors.length]}};
+        return {x:s.x, y:s.y, name:s.name, type:'scatter', mode:'lines', line:{color:colors[i%colors.length], width:2}};
+      });
+      Plotly.newPlot('chart', traces, {
+        margin: {t:30, b:40, l:60, r:10},
+        title: {text: data.title, font: {size: 13}},
+        yaxis: {title: data.y_label || ''},
+        paper_bgcolor: '#fff', plot_bgcolor: '#fafafa',
+        font: {family: 'Inter, sans-serif', size: 11}
+      }, {responsive: true, displaylogo: false});
+    })
+    .catch(() => { document.getElementById('chart').innerHTML = '<p style="color:#dc3545;padding:1rem">Failed to load chart.</p>'; });
+  </script>
+</body>
+</html>

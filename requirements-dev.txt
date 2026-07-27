@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# Pinned to the versions the suite is verified against. Note that ruff's rule
+# set changes between releases -- 0.8.x enforces UP038, which later versions
+# dropped because `isinstance(x, int | float)` is slower than the tuple form.
+pytest==9.1.1
+ruff==0.16.0

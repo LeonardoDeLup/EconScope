@@ -1,0 +1,227 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Correlation Analysis
+{% endblock %}
+{% block main %}
+<div class="correlation-results-container">
+    <div class="text-center">
+        <h1>Correlation Analysis: {{ country }}</h1>
+    </div>
+    
+    <div class="correlation-summary">
+        <h3>{{ indicator1.replace('_', ' ').title() }} vs. {{ indicator2.replace('_', ' ').title() }}</h3>
+        
+        {% if correlation is not none %}
+            <div class="correlation-coefficient">
+                <p>Correlation Coefficient: <span class="correlation-value">{{ correlation|round(3) }}</span></p>
+                
+                <div class="correlation-scale">
+                    <div class="scale-label">-1</div>
+                    <div class="scale-bar">
+                        <div class="scale-indicator" style="left: {{ ((correlation + 1) / 2 * 100)|round }}%;"></div>
+                    </div>
+                    <div class="scale-label">+1</div>
+                </div>
+                
+                <p class="correlation-interpretation">
+                    {% if correlation > 0.7 %}
+                        <strong>Strong positive correlation:</strong> As {{ indicator1.replace('_', ' ').title() }} increases, {{ indicator2.replace('_', ' ').title() }} tends to increase significantly.
+                    {% elif correlation > 0.3 %}
+                        <strong>Moderate positive correlation:</strong> As {{ indicator1.replace('_', ' ').title() }} increases, {{ indicator2.replace('_', ' ').title() }} tends to increase moderately.
+                    {% elif correlation > -0.3 %}
+                        <strong>Weak or no correlation:</strong> There is little to no consistent relationship between {{ indicator1.replace('_', ' ').title() }} and {{ indicator2.replace('_', ' ').title() }}.
+                    {% elif correlation > -0.7 %}
+                        <strong>Moderate negative correlation:</strong> As {{ indicator1.replace('_', ' ').title() }} increases, {{ indicator2.replace('_', ' ').title() }} tends to decrease moderately.
+                    {% else %}
+                        <strong>Strong negative correlation:</strong> As {{ indicator1.replace('_', ' ').title() }} increases, {{ indicator2.replace('_', ' ').title() }} tends to decrease significantly.
+                    {% endif %}
+                </p>
+            </div>
+        {% else %}
+            <p class="correlation-error">Unable to calculate correlation. This may be due to insufficient data points or missing values.</p>
+        {% endif %}
+    </div>
+    
+    <div class="correlation-charts">
+        <div id="scatter_plot" class="correlation-chart"></div>
+        <div id="time_series" class="correlation-chart"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const scatterData = {{ scatter_data | tojson }};
+        const indicator1Name = '{{ indicator1.replace("_", " ").title() }}';
+        const indicator2Name = '{{ indicator2.replace("_", " ").title() }}';
+
+       
+        const scatterSeries = [{
+            name: 'Year',
+            data: scatterData.map(p => ({ x: p.x, y: p.y, year: p.year }))
+        }];
+
+        const scatterOptions = {
+            series: scatterSeries,
+            chart: {
+                height: '100%',
+                type: 'scatter',
+                background: 'black',
+                foreColor: '#E5E7EB',
+                zoom: {
+                    enabled: true,
+                    type: 'xy'
+                }
+            },
+            title: {
+                text: `${indicator1Name} vs ${indicator2Name}`,
+                align: 'left',
+                style: {
+                    fontSize: '18px',
+                    fontWeight: 'bold',
+                    fontFamily: 'Roboto, sans-serif'
+                }
+            },
+            xaxis: {
+                title: { text: indicator1Name },
+                tickAmount: 10,
+                labels: {
+                    formatter: function (value) {
+                        if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(1) + 'B';
+                        if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(1) + 'M';
+                        return value.toLocaleString();
+                    }
+                }
+            },
+            yaxis: {
+                title: { text: indicator2Name },
+                labels: {
+                    formatter: function (value) {
+                        if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(1) + 'B';
+                        if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(1) + 'M';
+                        return value.toLocaleString();
+                    }
+                }
+            },
+            tooltip: {
+                theme: 'dark',
+                x: {
+                    formatter: function(val) {
+                        return `${indicator1Name}: ${val.toLocaleString()}`;
+                    }
+                },
+                y: {
+                    formatter: function(val) {
+                        return `${indicator2Name}: ${val.toLocaleString()}`;
+                    }
+                },
+                z: {
+                    title: 'Year',
+                    formatter: function(val, { seriesIndex, dataPointIndex, w }) {
+                        return w.globals.series[seriesIndex].data[dataPointIndex].year;
+                    }
+                }
+            },
+            grid: {
+                borderColor: '#374151'
+            },
+            colors: ['#2E93fA']
+        };
+
+        const scatterChart = new ApexCharts(document.querySelector("#scatter_plot"), scatterOptions);
+        scatterChart.render();
+
+        
+        const sortedData = [...scatterData].sort((a, b) => a.year - b.year);
+        const timeSeries1 = sortedData.map(p => ({ x: p.year, y: p.x }));
+        const timeSeries2 = sortedData.map(p => ({ x: p.year, y: p.y }));
+
+        const timeSeriesOptions = {
+            series: [{
+                name: indicator1Name,
+                data: timeSeries1,
+                type: 'line'
+            }, {
+                name: indicator2Name,
+                data: timeSeries2,
+                type: 'line'
+            }],
+            chart: {
+                height: '100%',
+                type: 'line',
+                background: 'black',
+                foreColor: '#E5E7EB'
+            },
+            title: {
+                text: 'Time Series Comparison',
+                align: 'left',
+                style: {
+                    fontSize: '18px',
+                    fontWeight: 'bold',
+                    fontFamily: 'Roboto, sans-serif'
+                }
+            },
+            stroke: {
+                curve: 'smooth',
+                width: 2
+            },
+            xaxis: {
+                type: 'numeric',
+                title: { text: 'Year' },
+                labels: {
+                    formatter: function (value) {
+                        return Math.round(value);
+                    }
+                }
+            },
+            yaxis: [
+                {
+                    seriesName: indicator1Name,
+                    title: { text: indicator1Name },
+                    labels: {
+                        formatter: function (value) {
+                            if (value === null || value === undefined) return "N/A";
+                            if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(1) + 'B';
+                            if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(1) + 'M';
+                            return value.toLocaleString();
+                        }
+                    }
+                },
+                {
+                    seriesName: indicator2Name,
+                    opposite: true,
+                    title: { text: indicator2Name },
+                    labels: {
+                        formatter: function (value) {
+                            if (value === null || value === undefined) return "N/A";
+                            if (Math.abs(value) >= 1e9) return (value / 1e9).toFixed(1) + 'B';
+                            if (Math.abs(value) >= 1e6) return (value / 1e6).toFixed(1) + 'M';
+                            return value.toLocaleString();
+                        }
+                    }
+                }
+            ],
+            tooltip: {
+                theme: 'dark',
+                x: {
+                    formatter: function (value) {
+                        return "Year: " + Math.round(value);
+                    }
+                }
+            },
+            grid: {
+                borderColor: '#374151'
+            },
+            legend: {
+                position: 'top',
+                horizontalAlign: 'right'
+            },
+            colors: ['#008FFB', '#00E396']
+        };
+
+        const timeSeriesChart = new ApexCharts(document.querySelector("#time_series"), timeSeriesOptions);
+        timeSeriesChart.render();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+
+# Disallow admin and API routes (not for public indexing)
+Disallow: /admin/
+Disallow: /api/
+Disallow: /login
+Disallow: /register
+Disallow: /profile
+Disallow: /portfolio
+Disallow: /simulator
+
+# Allow crawlers to access important new pages
+Allow: /country-profile/
+Allow: /fire-calculator
+Allow: /inflation-calculator
+Allow: /cost-of-living
+Allow: /stock-screener
+Allow: /economic-calendar
+Allow: /chartbook
+
+# Crawl-delay (be kind to small server)
+Crawl-delay: 2
+
+# Sitemaps
+Sitemap: https://econscope.xyz/sitemap_for_google.xml

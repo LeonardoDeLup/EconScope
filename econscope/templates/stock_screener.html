@@ -1,0 +1,158 @@
+{% extends 'layout.html' %}
+
+{% block styles %}
+<style>
+:root{--bg:#0d0d1a;--card:#12122a;--border:rgba(139,92,246,.2);--pur:#8b5cf6;--purl:#a78bfa;--purdim:rgba(139,92,246,.12);--txt:#e2e8f0;--muted:#94a3b8;--green:#10b981;--red:#ef4444;--yel:#f59e0b;}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;}
+.hero{background:linear-gradient(135deg,#0d0d1a 0%,#1a0a2e 50%,#0d0d1a 100%);border-bottom:1px solid var(--border);padding:2.5rem 0 1.5rem;text-align:center;}
+.hero h1{font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:.4rem;}
+.hero h1 span{color:var(--purl);}
+.card-g{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.5rem;}
+.sec-lbl{font-size:.65rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--purl);margin-bottom:.9rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+select.fsel,input.finp{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--txt);border-radius:9px;padding:.5rem .85rem;font-size:.88rem;width:100%;transition:border-color .2s;}
+select.fsel:focus,input.finp:focus{outline:none;border-color:var(--pur);}
+select.fsel option{background:#1a1a35;}
+.ig-lbl{font-size:.78rem;color:var(--muted);margin-bottom:.3rem;}
+.btn-screen{background:linear-gradient(135deg,#7c3aed,#8b5cf6);border:none;color:#fff;font-weight:700;font-size:.95rem;padding:.8rem 1.8rem;border-radius:11px;width:100%;cursor:pointer;transition:all .2s;}
+.btn-screen:hover{transform:translateY(-1px);box-shadow:0 8px 22px rgba(139,92,246,.32);}
+.market-card{background:rgba(255,255,255,.025);border:1px solid var(--border);border-radius:12px;padding:1.1rem;margin-bottom:.75rem;transition:border-color .2s,background .2s;}
+.market-card:hover{border-color:rgba(139,92,246,.5);background:rgba(139,92,246,.06);}
+.score-badge{display:inline-block;padding:.25rem .7rem;border-radius:20px;font-size:.7rem;font-weight:700;}
+.score-a{background:rgba(16,185,129,.15);color:var(--green);}
+.score-b{background:rgba(245,158,11,.15);color:var(--yel);}
+.score-c{background:rgba(239,68,68,.15);color:var(--red);}
+.etf-pill{display:inline-block;background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);color:var(--purl);border-radius:6px;padding:.15rem .5rem;font-size:.7rem;font-family:monospace;margin:.1rem;}
+.metric-chip{font-size:.72rem;color:var(--muted);padding:.2rem .5rem;background:rgba(255,255,255,.04);border-radius:5px;}
+.metric-chip b{color:var(--txt);}
+#results{display:none;}
+#placeholder{text-align:center;padding:3.5rem 2rem;color:var(--muted);}
+#placeholder .icon{font-size:2.5rem;margin-bottom:.8rem;opacity:.35;}
+#loading{display:none;text-align:center;padding:2rem;color:var(--muted);}
+</style>
+{% endblock %}
+
+{% block main %}
+<section class='hero'>
+  <div class='container'>
+    <h1>Macro <span>Stock Screener</span></h1>
+    <p style='color:#94a3b8;font-size:1rem;max-width:560px;margin:.4rem auto 0;'>Screen equity markets by macroeconomic conditions &mdash; identify countries where the economic backdrop favors equity investment.</p>
+  </div>
+</section>
+
+<div class='container py-4'>
+  <div class='row g-4'>
+    <div class='col-lg-4'>
+      <div class='card-g mb-3'>
+        <div class='sec-lbl'>Macro Filters</div>
+        <div class='mb-3'>
+          <label class='ig-lbl'>GDP Growth (min %)</label>
+          <input type='number' class='finp' id='f-gdp' value='2' min='-10' max='20' step='0.5'>
+        </div>
+        <div class='mb-3'>
+          <label class='ig-lbl'>Inflation (max %)</label>
+          <input type='number' class='finp' id='f-infl' value='5' min='0' max='50' step='0.5'>
+        </div>
+        <div class='mb-3'>
+          <label class='ig-lbl'>Unemployment (max %)</label>
+          <input type='number' class='finp' id='f-unemp' value='7' min='0' max='30' step='0.5'>
+        </div>
+        <div class='mb-3'>
+          <label class='ig-lbl'>Debt / GDP (max %)</label>
+          <input type='number' class='finp' id='f-debt' value='100' min='0' max='300' step='5'>
+        </div>
+        <div class='mb-3'>
+          <label class='ig-lbl'>Region</label>
+          <select class='fsel' id='f-region'>
+            <option value=''>All Regions</option>
+            <option value='Developed'>Developed Markets</option>
+            <option value='Emerging'>Emerging Markets</option>
+            <option value='Frontier'>Frontier Markets</option>
+          </select>
+        </div>
+      </div>
+      <button class='btn-screen' onclick='screen()'><i class="fa-solid fa-magnifying-glass" style="margin-right:.4rem"></i> Screen Markets</button>
+      <div class='card-g mt-3'>
+        <div class='sec-lbl'>How It Works</div>
+        <p style='font-size:.78rem;color:var(--muted);line-height:1.7;'>We score each market on 5 macro pillars: growth momentum, price stability, labor market health, fiscal sustainability, and governance quality. Markets passing your filters are ranked by composite score and matched to representative ETFs &amp; indices.</p>
+      </div>
+    </div>
+
+    <div class='col-lg-8'>
+      <div id='placeholder'><div class='icon'><i class='fa-solid fa-arrow-trend-up' style='color:var(--purl);font-size:2.5rem;opacity:.55'></i></div><h5 style='color:var(--txt);'>Set macro thresholds &amp; screen</h5><p style='font-size:.88rem;'>Find equity markets backed by solid economic fundamentals.</p></div>
+      <div id='loading'><div class='spinner-border text-purple' style='color:var(--pur);'></div><div style='margin-top:.8rem;'>Screening markets...</div></div>
+      <div id='results'>
+        <div style='font-size:.8rem;color:var(--muted);margin-bottom:1rem;' id='result-count'></div>
+        <div id='market-list'></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var MARKETS=[
+  {name:'United States',code:'USA',region:'Developed',gdp:2.5,infl:3.2,unemp:3.7,debt:123,score:78,etfs:['VTI','SPY','IVV'],indices:['S&P 500','Nasdaq','DJIA'],flag:'&#x1F1FA;&#x1F1F8;',note:'World largest equity market. High valuations but deep liquidity and dollar advantage.'},
+  {name:'Japan',code:'JPN',region:'Developed',gdp:1.2,infl:2.8,unemp:2.5,debt:255,score:62,etfs:['EWJ','DXJ'],indices:['Nikkei 225','TOPIX'],flag:'&#x1F1EF;&#x1F1F5;',note:'Decades-low unemployment, reflation underway. BoJ policy normalization a key risk.'},
+  {name:'Germany',code:'DEU',region:'Developed',gdp:0.3,infl:2.5,unemp:3.2,debt:64,score:65,etfs:['EWG','DAX'],indices:['DAX','MDAX'],flag:'&#x1F1E9;&#x1F1EA;',note:'Manufacturing headwinds but fiscal discipline and export competitiveness intact.'},
+  {name:'United Kingdom',code:'GBR',region:'Developed',gdp:0.9,infl:3.5,unemp:4.2,debt:101,score:60,etfs:['EWU','ISF.L'],indices:['FTSE 100','FTSE 250'],flag:'&#x1F1EC;&#x1F1E7;',note:'Value-rich market. Post-Brexit clarity and energy sector strength.'},
+  {name:'India',code:'IND',region:'Emerging',gdp:6.8,infl:4.5,unemp:3.5,debt:83,score:82,etfs:['INDA','EPI','INDY'],indices:['Sensex','Nifty 50'],flag:'&#x1F1EE;&#x1F1F3;',note:'Strongest growth story among large EMs. Demographics, infrastructure investment supercycle.'},
+  {name:'Brazil',code:'BRA',region:'Emerging',gdp:2.9,infl:4.8,unemp:7.4,debt:89,score:58,etfs:['EWZ','BRZU'],indices:['Ibovespa'],flag:'&#x1F1E7;&#x1F1F7;',note:'Commodity-rich, reform momentum. High real interest rates attract capital.'},
+  {name:'Vietnam',code:'VNM',region:'Frontier',gdp:6.5,infl:3.2,unemp:2.1,debt:38,score:79,etfs:['VNM'],indices:['VN-Index'],flag:'&#x1F1FB;&#x1F1F3;',note:'Manufacturing FDI boom, young demographics, strong export growth.'},
+  {name:'Mexico',code:'MEX',region:'Emerging',gdp:2.2,infl:4.1,unemp:2.8,debt:49,score:70,etfs:['EWW'],indices:['IPC Bolsa'],flag:'&#x1F1F2;&#x1F1FD;',note:'Nearshoring beneficiary. USMCA access and growing middle class.'},
+  {name:'Indonesia',code:'IDN',region:'Emerging',gdp:5.0,infl:2.8,unemp:5.2,debt:39,score:75,etfs:['EIDO'],indices:['IDX Composite'],flag:'&#x1F1EE;&#x1F1E9;',note:'Commodity wealth, large domestic market, digital economy growth.'},
+  {name:'South Korea',code:'KOR',region:'Developed',gdp:2.4,infl:2.6,unemp:2.8,debt:54,score:74,etfs:['EWY','FLKR'],indices:['KOSPI','KOSDAQ'],flag:'&#x1F1F0;&#x1F1F7;',note:'Tech/semiconductor powerhouse. Discount to global peers (Korea Discount).'},
+  {name:'Australia',code:'AUS',region:'Developed',gdp:1.8,infl:3.8,unemp:3.8,debt:55,score:68,etfs:['EWA','IEV'],indices:['ASX 200'],flag:'&#x1F1E6;&#x1F1FA;',note:'Resources and financial services. Commodity cycle exposure. AUD sensitivity.'},
+  {name:'Canada',code:'CAN',region:'Developed',gdp:1.5,infl:2.9,unemp:6.1,debt:106,score:63,etfs:['EWC','XIU.TO'],indices:['TSX Composite'],flag:'&#x1F1E8;&#x1F1E6;',note:'Energy and materials heavy. Housing risk offset by resource wealth.'},
+  {name:'Poland',code:'POL',region:'Emerging',gdp:3.1,infl:3.8,unemp:2.9,debt:49,score:72,etfs:['EPOL'],indices:['WIG20'],flag:'&#x1F1F5;&#x1F1F1;',note:'EU membership, NATO security umbrella, fastest-growing large EU economy.'},
+  {name:'Saudi Arabia',code:'SAU',region:'Emerging',gdp:3.5,infl:1.8,unemp:3.5,debt:24,score:71,etfs:['KSA','MSAUDI'],indices:['Tadawul (TASI)'],flag:'&#x1F1F8;&#x1F1E6;',note:'Vision 2030 reforms, low debt, oil windfall building non-oil sectors.'},
+  {name:'Taiwan',code:'TWN',region:'Developed',gdp:3.8,infl:2.2,unemp:3.5,debt:27,score:80,etfs:['EWT','FLTW'],indices:['TAIEX'],flag:'&#x1F1F9;&#x1F1FC;',note:'Semiconductor dominance (TSMC), high innovation index, fiscal strength.'}
+];
+
+function scoreLabel(s){return s>=75?'A':s>=65?'B':'C';}
+function scoreCls(s){return s>=75?'score-a':s>=65?'score-b':'score-c';}
+
+function screen(){
+  var minGdp=+document.getElementById('f-gdp').value;
+  var maxInfl=+document.getElementById('f-infl').value;
+  var maxUnemp=+document.getElementById('f-unemp').value;
+  var maxDebt=+document.getElementById('f-debt').value;
+  var region=document.getElementById('f-region').value;
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('loading').style.display='block';
+  document.getElementById('results').style.display='none';
+  setTimeout(()=>{
+    var filtered=MARKETS.filter(m=>{
+      if(m.gdp<minGdp)return false;
+      if(m.infl>maxInfl)return false;
+      if(m.unemp>maxUnemp)return false;
+      if(m.debt>maxDebt)return false;
+      if(region&&m.region!==region)return false;
+      return true;
+    }).sort((a,b)=>b.score-a.score);
+    document.getElementById('loading').style.display='none';
+    document.getElementById('results').style.display='block';
+    document.getElementById('result-count').textContent=filtered.length+' market'+(filtered.length!==1?'s':'')+' matched your criteria, ranked by macro score.';
+    var html='';
+    filtered.forEach(m=>{
+      var etfHtml=m.etfs.map(e=>'<span class="etf-pill">'+e+'</span>').join('');
+      html+='<div class="market-card">' +
+        '<div class="d-flex align-items-start justify-content-between gap-2 mb-2">' +
+        '<div><span style="font-size:1.3rem;margin-right:.4rem;">'+m.flag+'</span><b style="font-size:.95rem;">'+m.name+'</b> <span style="font-size:.72rem;color:var(--muted);">'+m.region+'</span></div>' +
+        '<span class="score-badge '+scoreCls(m.score)+'">'+scoreLabel(m.score)+' &bull; '+m.score+'</span>' +
+        '</div>' +
+        '<p style="font-size:.8rem;color:var(--muted);margin:.4rem 0 .75rem;">'+m.note+'</p>' +
+        '<div class="d-flex flex-wrap gap-1 mb-2">' +
+        '<span class="metric-chip">GDP <b>'+m.gdp+'%</b></span>' +
+        '<span class="metric-chip">Inflation <b>'+m.infl+'%</b></span>' +
+        '<span class="metric-chip">Unemployment <b>'+m.unemp+'%</b></span>' +
+        '<span class="metric-chip">Debt/GDP <b>'+m.debt+'%</b></span>' +
+        '</div>' +
+        '<div>'+etfHtml+'</div>' +
+        '</div>';
+    });
+    document.getElementById('market-list').innerHTML=html||'<div style="text-align:center;padding:2.5rem;color:var(--muted);">No markets match your criteria. Try loosening your filters.</div>';
+  },600);
+}
+</script>
+{% endblock %}

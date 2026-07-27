@@ -1,0 +1,602 @@
+{% extends "layout.html" %}
+
+{% block styles %}
+<style>
+/* ── Dark-theme component resets ───────────────────────── */
+.card, .card-body, .card-header, .card-footer {
+    background: var(--es-card) !important;
+    border-color: var(--es-border) !important;
+    color: var(--es-txt) !important;
+}
+h1,h2,h3,h4,h5,h6,.card-title,.card-subtitle { color: var(--es-txt) !important; }
+p,span,li,td,th,label,small,.form-text { color: var(--es-txt); }
+.text-muted { color: var(--es-muted) !important; }
+.table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--es-txt);
+    --bs-table-border-color: var(--es-border);
+    --bs-table-striped-bg: rgba(255,255,255,0.03);
+    --bs-table-hover-bg: rgba(139,92,246,0.06);
+}
+.table thead th {
+    color: var(--es-purl) !important;
+    border-bottom-color: rgba(139,92,246,.3) !important;
+    font-size: .8rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+}
+.progress { background-color: rgba(255,255,255,0.08) !important; }
+.js-plotly-plot { background: transparent !important; }
+
+/* ── Hero ─────────────────────────────────────────────── */
+.profile-hero {
+    background: linear-gradient(135deg,rgba(139,92,246,.14) 0%,rgba(34,211,238,.08) 100%);
+    border: 1px solid var(--es-border);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.75rem;
+    position: relative;
+    overflow: hidden;
+}
+.profile-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 180px; height: 180px;
+    background: radial-gradient(circle,rgba(139,92,246,.18) 0%,transparent 70%);
+    border-radius: 50%;
+    pointer-events: none;
+}
+.profile-flag {
+    font-size: 3rem;
+    line-height: 1;
+    margin-right: 1rem;
+}
+.profile-country-name {
+    font-size: 1.75rem;
+    font-weight: 700;
+    color: var(--es-txt);
+    margin: 0 0 .15rem;
+}
+.profile-subtitle {
+    font-size: .88rem;
+    color: var(--es-muted);
+}
+
+/* ── Health score ring ────────────────────────────────── */
+.health-ring {
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    border: 3px solid rgba(255,255,255,.15);
+    box-shadow: 0 0 0 3px rgba(255,255,255,.06);
+}
+.health-ring-label { font-size: .72rem; color: var(--es-muted); margin-top: .25rem; }
+
+/* ── KPI dimension cards ──────────────────────────────── */
+.dim-card {
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 12px;
+    padding: 1rem;
+    text-align: center;
+    transition: border-color .2s, transform .15s;
+    height: 100%;
+}
+.dim-card:hover { border-color: rgba(139,92,246,.4); transform: translateY(-2px); }
+.dim-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto .6rem;
+    font-size: .9rem;
+}
+.dim-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--es-txt);
+    line-height: 1.1;
+}
+.dim-label { font-size: .74rem; color: var(--es-muted); margin-top: .2rem; }
+.dim-unit  { font-size: .72rem; color: var(--es-muted); }
+
+/* ── Nav tabs ─────────────────────────────────────────── */
+.nav-tabs {
+    border-bottom: 1px solid var(--es-border) !important;
+    gap: .25rem;
+}
+.nav-tabs .nav-link {
+    color: var(--es-muted) !important;
+    border: none !important;
+    background: transparent !important;
+    border-radius: 8px 8px 0 0 !important;
+    padding: .6rem 1.1rem !important;
+    font-size: .875rem;
+    font-weight: 500;
+    transition: color .18s, background .18s;
+    border-bottom: 2px solid transparent !important;
+}
+.nav-tabs .nav-link:hover { color: var(--es-txt) !important; background: rgba(255,255,255,.04) !important; }
+.nav-tabs .nav-link.active {
+    color: var(--es-purl) !important;
+    background: rgba(139,92,246,.1) !important;
+    border-bottom-color: var(--es-pur) !important;
+}
+
+/* ── Chart cards ──────────────────────────────────────── */
+.chart-card {
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 12px;
+    overflow: hidden;
+    height: 100%;
+}
+.chart-card-header {
+    padding: .8rem 1.1rem;
+    border-bottom: 1px solid var(--es-border);
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--es-txt);
+}
+.chart-card-body { padding: .5rem; }
+
+/* ── Snapshot table ───────────────────────────────────── */
+#snapshotTable td { padding: .4rem .5rem; border: none; }
+#snapshotTable tr:not(:last-child) td { border-bottom: 1px solid var(--es-border); }
+#snapshotTable .snap-label { color: var(--es-muted); font-size: .82rem; }
+#snapshotTable .snap-value { color: var(--es-txt); font-weight: 600; font-size: .88rem; text-align: right; }
+
+/* ── Loading ──────────────────────────────────────────── */
+#profileLoadingSpinner .spinner-border { color: var(--es-pur) !important; }
+
+/* ── Forecast table ───────────────────────────────────── */
+.forecast-card {
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+.forecast-card table { margin: 0; }
+.forecast-card thead th { padding: .75rem 1rem; }
+.forecast-card tbody td { padding: .6rem 1rem; }
+
+/* ── IMF badge ────────────────────────────────────────── */
+.imf-badge {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: rgba(139,92,246,.12);
+    border: 1px solid rgba(139,92,246,.25);
+    border-radius: 20px;
+    padding: .3rem .8rem;
+    font-size: .78rem;
+    color: var(--es-purl);
+    font-weight: 500;
+}
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid py-4 px-3 px-md-4">
+
+  <!-- ── Hero ───────────────────────────────────────────── -->
+  <div class="profile-hero mb-4">
+    <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <div class="profile-flag" id="countryFlag">🌐</div>
+        <div>
+          <h1 class="profile-country-name" id="profileCountryName">{{ country_name }}</h1>
+          <p class="profile-subtitle mb-0">{{ country_code }} &middot; Economic Profile</p>
+        </div>
+      </div>
+      <div class="text-center">
+        <div class="health-ring mx-auto" id="healthScoreBadge" style="background:#374151;">—</div>
+        <div class="health-ring-label mt-1">Health Score</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── KPI Dimension Cards ────────────────────────────── -->
+  <div class="row g-3 mb-4">
+    {% set dims = [
+      ('gdp_per_capita',  'GDP / Capita',        'fa-dollar-sign',   'rgba(139,92,246,.15)',  'var(--es-pur)'),
+      ('gdp_growth',      'GDP Growth',           'fa-chart-line',    'rgba(16,185,129,.15)',  '#10b981'),
+      ('inflation',       'Inflation',            'fa-fire',          'rgba(239,68,68,.15)',   '#ef4444'),
+      ('unemployment',    'Unemployment',         'fa-users',         'rgba(245,158,11,.15)',  '#f59e0b'),
+      ('life_expectancy', 'Life Expectancy',      'fa-heartbeat',     'rgba(34,211,238,.15)',  '#22d3ee'),
+      ('government_effectiveness','Gov. Effect.', 'fa-landmark',      'rgba(99,102,241,.15)',  '#6366f1')
+    ] %}
+    {% for key, label, icon, bg, fg in dims %}
+    <div class="col-6 col-md-4 col-xl-2">
+      <div class="dim-card">
+        <div class="dim-icon" style="background:{{ bg }}">
+          <i class="fas {{ icon }}" style="color:{{ fg }}"></i>
+        </div>
+        <div class="dim-value" id="dim_{{ key }}">—</div>
+        <div class="dim-unit"  id="dim_{{ key }}_unit"></div>
+        <div class="dim-label">{{ label }}</div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ── Tabs ───────────────────────────────────────────── -->
+  <ul class="nav nav-tabs mb-4" id="profileTabs">
+    <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabOverview">Overview</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabEconomy">Economy</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabSocial">Social</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabTrade">Trade &amp; Finance</button></li>
+    <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabForecasts">IMF Forecasts</button></li>
+  </ul>
+
+  <!-- Loading state -->
+  <div id="profileLoadingSpinner" class="text-center py-5">
+    <div class="spinner-border" style="color:var(--es-pur)" role="status"></div>
+    <p class="mt-2" style="color:var(--es-muted);font-size:.88rem">Loading economic data…</p>
+  </div>
+
+  <!-- Tab content (hidden until loaded) -->
+  <div id="profileContent" class="d-none">
+    <div class="tab-content">
+
+      <!-- OVERVIEW ───────────────────────────────────────── -->
+      <div class="tab-pane fade show active" id="tabOverview">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <div class="chart-card">
+              <div class="chart-card-header">Key Indicators — 20-year trend</div>
+              <div class="chart-card-body">
+                <div id="chartOverview" style="height:340px;"></div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="chart-card h-100">
+              <div class="chart-card-header">Latest Snapshot</div>
+              <div class="chart-card-body" style="padding:.75rem 1rem">
+                <table class="table table-sm" id="snapshotTable" style="margin:0">
+                  <tbody id="snapshotBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ECONOMY ────────────────────────────────────────── -->
+      <div class="tab-pane fade" id="tabEconomy">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="chart-card">
+              <div class="chart-card-header">GDP &amp; Growth</div>
+              <div class="chart-card-body"><div id="chartGDP" style="height:280px;"></div></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="chart-card">
+              <div class="chart-card-header">Inflation &amp; Interest Rate</div>
+              <div class="chart-card-body"><div id="chartInflation" style="height:280px;"></div></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="chart-card">
+              <div class="chart-card-header">Unemployment</div>
+              <div class="chart-card-body"><div id="chartUnemployment" style="height:280px;"></div></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="chart-card">
+              <div class="chart-card-header">Fiscal Position</div>
+              <div class="chart-card-body"><div id="chartFiscal" style="height:280px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SOCIAL ─────────────────────────────────────────── -->
+      <div class="tab-pane fade" id="tabSocial">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="chart-card">
+              <div class="chart-card-header">Population &amp; Demographics</div>
+              <div class="chart-card-body"><div id="chartPop" style="height:280px;"></div></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="chart-card">
+              <div class="chart-card-header">Health Indicators</div>
+              <div class="chart-card-body"><div id="chartHealth" style="height:280px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRADE ──────────────────────────────────────────── -->
+      <div class="tab-pane fade" id="tabTrade">
+        <div class="row g-4">
+          <div class="col-md-6">
+            <div class="chart-card">
+              <div class="chart-card-header">Trade Openness (% GDP)</div>
+              <div class="chart-card-body"><div id="chartTrade" style="height:280px;"></div></div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="chart-card">
+              <div class="chart-card-header">FDI &amp; Current Account</div>
+              <div class="chart-card-body"><div id="chartFDI" style="height:280px;"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FORECASTS ──────────────────────────────────────── -->
+      <div class="tab-pane fade" id="tabForecasts">
+        <div class="forecast-card">
+          <div class="chart-card-header d-flex align-items-center gap-2">
+            <span>IMF World Economic Outlook Forecasts</span>
+            <span class="imf-badge ms-auto">
+              <i class="fas fa-wand-magic-sparkles"></i> IMF WEO
+            </span>
+          </div>
+          <div style="padding:1rem">
+            <div class="table-responsive">
+              <table class="table table-sm">
+                <thead>
+                  <tr id="forecastHeaderRow"><th>Indicator</th></tr>
+                </thead>
+                <tbody id="forecastBody"></tbody>
+              </table>
+            </div>
+            <p class="mb-0 mt-2" style="font-size:.78rem;color:var(--es-muted)">
+              Source: IMF World Economic Outlook Database. Values beyond current year are projections.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /tab-content -->
+  </div><!-- /profileContent -->
+
+</div><!-- /container-fluid -->
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+<script>
+const COUNTRY_CODE = "{{ country_code }}";
+const COUNTRY_NAME = "{{ country_name }}";
+const COUNTRY_FLAGS = {{ country_flags | tojson }};
+
+// Set flag emoji if available
+if (COUNTRY_FLAGS[COUNTRY_CODE]) {
+  document.getElementById('countryFlag').textContent = COUNTRY_FLAGS[COUNTRY_CODE];
+}
+
+/* ── Shared Plotly helpers ── */
+function makeLine(xArr, yArr, name, color, dash) {
+  return {
+    x: xArr, y: yArr, name, type: 'scatter', mode: 'lines+markers',
+    line: { color, width: 2.5, dash: dash || 'solid' },
+    marker: { size: 4, color }
+  };
+}
+
+const LAYOUT_BASE = {
+  margin: { t: 20, b: 45, l: 55, r: 12 },
+  legend: { orientation: 'h', y: -0.28, font: { size: 11, color: '#9ca3af' } },
+  paper_bgcolor: 'transparent',
+  plot_bgcolor: 'rgba(255,255,255,0.015)',
+  font: { family: 'Inter, sans-serif', size: 11, color: '#9ca3af' },
+  hovermode: 'x unified',
+  xaxis: {
+    gridcolor: 'rgba(255,255,255,0.06)',
+    linecolor: 'rgba(255,255,255,0.08)',
+    tickcolor: 'rgba(255,255,255,0.08)',
+    tickfont: { color: '#6b7280' }
+  },
+  yaxis: {
+    gridcolor: 'rgba(255,255,255,0.06)',
+    linecolor: 'rgba(255,255,255,0.08)',
+    tickcolor: 'rgba(255,255,255,0.08)',
+    tickfont: { color: '#6b7280' }
+  }
+};
+
+function layoutWith(yTitle, extra) {
+  return Object.assign({}, LAYOUT_BASE,
+    { yaxis: Object.assign({}, LAYOUT_BASE.yaxis, { title: { text: yTitle, font: { color: '#6b7280', size: 11 } } }) },
+    extra || {}
+  );
+}
+
+const CONFIG = { responsive: true, displayModeBar: false };
+
+/* ── Fetch & render ── */
+fetch('/api/country-profile/' + COUNTRY_CODE)
+  .then(r => r.json())
+  .then(d => {
+    document.getElementById('profileLoadingSpinner').classList.add('d-none');
+    document.getElementById('profileContent').classList.remove('d-none');
+
+    const S    = d.series;
+    const snap = d.snapshot;
+    const score = d.health_score;
+
+    // Health score badge
+    const badge = document.getElementById('healthScoreBadge');
+    badge.textContent = Math.round(score);
+    const scoreColor = score >= 70 ? '#10b981' : score >= 50 ? '#f59e0b' : '#ef4444';
+    badge.style.background = scoreColor;
+    badge.style.boxShadow  = `0 0 0 4px ${scoreColor}25`;
+
+    // Dimension cards
+    const dimMap = {
+      gdp_per_capita:          ['gdp_per_capita',          '$'],
+      gdp_growth:              ['gdp_growth',              '%'],
+      inflation:               ['inflation',               '%'],
+      unemployment:            ['unemployment',            '%'],
+      life_expectancy:         ['life_expectancy',         'yrs'],
+      government_effectiveness:['government_effectiveness','']
+    };
+    Object.entries(dimMap).forEach(([key, [sKey, unit]]) => {
+      const val = snap[sKey];
+      document.getElementById('dim_' + key).textContent =
+        val !== undefined && val !== null
+          ? (unit === '$' ? '$' + parseFloat(val).toLocaleString(undefined, {maximumFractionDigits:0})
+                         : parseFloat(val).toFixed(1))
+          : '—';
+      document.getElementById('dim_' + key + '_unit').textContent = unit;
+    });
+
+    // Snapshot table
+    const snapRows = [
+      ['GDP (current USD)',    snap.gdp,                          '$',    true],
+      ['GDP per Capita',       snap.gdp_per_capita,               '$',    false],
+      ['GDP Growth',           snap.gdp_growth,                   '%',    false],
+      ['Inflation',            snap.inflation,                    '%',    false],
+      ['Unemployment',         snap.unemployment,                 '%',    false],
+      ['Debt / GDP',           snap.debt_to_gdp,                  '%',    false],
+      ['Population',           snap.Total_population,             '',     true],
+      ['Life Expectancy',      snap.life_expectancy,              ' yrs', false],
+      ['Trade / GDP',          snap.trade_gdp,                    '%',    false],
+      ['FDI Inflows',          snap.foreign_direct_investment,    '% GDP',false],
+    ];
+    const sbody = document.getElementById('snapshotBody');
+    snapRows.forEach(([label, val, unit, large]) => {
+      if (val == null) return;
+      let display;
+      if (unit === '$') display = '$' + parseFloat(val).toLocaleString(undefined, {maximumFractionDigits:0});
+      else if (unit === '' && large) display = parseFloat(val).toLocaleString(undefined, {maximumFractionDigits:0});
+      else display = parseFloat(val).toFixed(2) + unit;
+      sbody.innerHTML += `<tr>
+        <td class="snap-label">${label}</td>
+        <td class="snap-value">${display}</td>
+      </tr>`;
+    });
+
+    // ── Charts ──
+    const gYrs = S.gdp_growth ? S.gdp_growth.map(p=>p.year) : [];
+    const iYrs = S.inflation  ? S.inflation.map(p=>p.year)  : [];
+    const uYrs = S.unemployment ? S.unemployment.map(p=>p.year) : [];
+
+    // Overview
+    document.getElementById('chartOverview').innerHTML = '';
+    Plotly.newPlot('chartOverview', [
+      makeLine(gYrs, S.gdp_growth   ? S.gdp_growth.map(p=>p.value)   : [], 'GDP Growth (%)',    '#8b5cf6'),
+      makeLine(iYrs, S.inflation    ? S.inflation.map(p=>p.value)     : [], 'Inflation (%)',     '#ef4444'),
+      makeLine(uYrs, S.unemployment ? S.unemployment.map(p=>p.value) : [], 'Unemployment (%)',  '#f59e0b')
+    ], layoutWith('%'), CONFIG);
+
+    // GDP
+    const gdpYrs = S.gdp_per_capita ? S.gdp_per_capita.map(p=>p.year) : [];
+    document.getElementById('chartGDP').innerHTML = '';
+    Plotly.newPlot('chartGDP', [
+      { x: gdpYrs,
+        y: S.gdp_per_capita ? S.gdp_per_capita.map(p=>p.value) : [],
+        name: 'GDP per Capita', type: 'bar',
+        marker: { color: '#8b5cf6', opacity: 0.8 } },
+      makeLine(gYrs, S.gdp_growth ? S.gdp_growth.map(p=>p.value) : [], 'Growth %', '#22d3ee')
+    ], Object.assign({}, layoutWith('GDP pc (USD)'), {
+      yaxis2: { title: { text:'Growth %', font:{color:'#6b7280',size:11} },
+                overlaying:'y', side:'right', tickfont:{color:'#6b7280'} }
+    }), CONFIG);
+
+    // Inflation
+    document.getElementById('chartInflation').innerHTML = '';
+    Plotly.newPlot('chartInflation', [
+      makeLine(iYrs, S.inflation    ? S.inflation.map(p=>p.value)    : [], 'Inflation (%)',    '#ef4444'),
+      makeLine(S.interest_rate ? S.interest_rate.map(p=>p.year) : [],
+               S.interest_rate ? S.interest_rate.map(p=>p.value) : [], 'Interest Rate (%)', '#f59e0b')
+    ], layoutWith('%'), CONFIG);
+
+    // Unemployment
+    document.getElementById('chartUnemployment').innerHTML = '';
+    Plotly.newPlot('chartUnemployment', [
+      makeLine(uYrs, S.unemployment       ? S.unemployment.map(p=>p.value)       : [], 'Unemployment (%)',       '#ef4444'),
+      makeLine(S.youth_unemployment ? S.youth_unemployment.map(p=>p.year) : [],
+               S.youth_unemployment ? S.youth_unemployment.map(p=>p.value) : [], 'Youth Unemp. (%)', '#f97316')
+    ], layoutWith('%'), CONFIG);
+
+    // Fiscal
+    document.getElementById('chartFiscal').innerHTML = '';
+    Plotly.newPlot('chartFiscal', [
+      makeLine(S.debt_to_gdp ? S.debt_to_gdp.map(p=>p.year) : [],
+               S.debt_to_gdp ? S.debt_to_gdp.map(p=>p.value) : [], 'Debt/GDP (%)', '#8b5cf6'),
+      makeLine(S.government_expenditure_gdp ? S.government_expenditure_gdp.map(p=>p.year) : [],
+               S.government_expenditure_gdp ? S.government_expenditure_gdp.map(p=>p.value) : [], 'Gov. Expenditure (%GDP)', '#22d3ee')
+    ], layoutWith('% GDP'), CONFIG);
+
+    // Population
+    document.getElementById('chartPop').innerHTML = '';
+    Plotly.newPlot('chartPop', [
+      { x: S.Total_population ? S.Total_population.map(p=>p.year)  : [],
+        y: S.Total_population ? S.Total_population.map(p=>p.value) : [],
+        type:'bar', name:'Population', marker:{color:'#8b5cf6', opacity:0.75} }
+    ], layoutWith('Population'), CONFIG);
+
+    // Health
+    document.getElementById('chartHealth').innerHTML = '';
+    Plotly.newPlot('chartHealth', [
+      makeLine(S.life_expectancy ? S.life_expectancy.map(p=>p.year) : [],
+               S.life_expectancy ? S.life_expectancy.map(p=>p.value) : [], 'Life Expectancy', '#22d3ee'),
+      makeLine(S.health_expenditure_gdp ? S.health_expenditure_gdp.map(p=>p.year) : [],
+               S.health_expenditure_gdp ? S.health_expenditure_gdp.map(p=>p.value) : [], 'Health Exp (%GDP)', '#8b5cf6')
+    ], layoutWith('Years / % GDP'), CONFIG);
+
+    // Trade
+    document.getElementById('chartTrade').innerHTML = '';
+    Plotly.newPlot('chartTrade', [
+      makeLine(S.exports_gdp ? S.exports_gdp.map(p=>p.year) : [],
+               S.exports_gdp ? S.exports_gdp.map(p=>p.value) : [], 'Exports (%GDP)', '#22d3ee'),
+      makeLine(S.imports_gdp ? S.imports_gdp.map(p=>p.year) : [],
+               S.imports_gdp ? S.imports_gdp.map(p=>p.value) : [], 'Imports (%GDP)', '#ef4444')
+    ], layoutWith('% GDP'), CONFIG);
+
+    // FDI
+    document.getElementById('chartFDI').innerHTML = '';
+    Plotly.newPlot('chartFDI', [
+      makeLine(S.foreign_direct_investment ? S.foreign_direct_investment.map(p=>p.year) : [],
+               S.foreign_direct_investment ? S.foreign_direct_investment.map(p=>p.value) : [], 'FDI (%GDP)', '#10b981'),
+      makeLine(S.current_account_balance_gdp ? S.current_account_balance_gdp.map(p=>p.year) : [],
+               S.current_account_balance_gdp ? S.current_account_balance_gdp.map(p=>p.value) : [], 'Current Acct (%GDP)', '#f59e0b')
+    ], layoutWith('% GDP'), CONFIG);
+
+    // ── Forecasts table ──
+    const forecasts          = d.forecasts;
+    const forecastIndicators = ['gdp_growth','inflation','unemployment','debt_to_gdp','current_account_balance_gdp'];
+    const forecastYears      = d.forecast_years || [];
+    const headerRow          = document.getElementById('forecastHeaderRow');
+    forecastYears.forEach(yr => { headerRow.innerHTML += `<th>${yr}</th>`; });
+    const fbody = document.getElementById('forecastBody');
+    forecastIndicators.forEach(ind => {
+      if (!forecasts[ind]) return;
+      const label = ind.replace(/_/g,' ').replace(/\b\w/g, c => c.toUpperCase());
+      let row = `<tr><td class="fw-semibold" style="font-size:.85rem">${label}</td>`;
+      forecastYears.forEach(yr => {
+        const val = forecasts[ind][yr];
+        row += `<td style="font-size:.85rem">${val != null ? parseFloat(val).toFixed(2) : '—'}</td>`;
+      });
+      fbody.innerHTML += row + '</tr>';
+    });
+
+    // Resize Plotly on tab switch
+    document.querySelectorAll('.nav-link[data-bs-toggle="tab"]').forEach(btn => {
+      btn.addEventListener('shown.bs.tab', () => {
+        document.querySelectorAll('[id^="chart"]').forEach(el => {
+          if (el.data) Plotly.Plots.resize(el);
+        });
+      });
+    });
+  })
+  .catch(() => {
+    document.getElementById('profileLoadingSpinner').innerHTML =
+      '<div class="alert alert-danger">Failed to load country data. Please try again.</div>';
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'layout.html' %}
+
+{% block styles %}
+<style>
+:root{--bg:#0d0d1a;--card:#12122a;--border:rgba(139,92,246,.2);--pur:#8b5cf6;--purl:#a78bfa;--purdim:rgba(139,92,246,.12);--txt:#e2e8f0;--muted:#94a3b8;--green:#10b981;--red:#ef4444;--yel:#f59e0b;}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;}
+.cal-hero{background:linear-gradient(135deg,#0d0d1a 0%,#1a0a2e 50%,#0d0d1a 100%);border-bottom:1px solid var(--border);padding:2.5rem 0 1.5rem;text-align:center;}
+.cal-hero h1{font-size:2.2rem;font-weight:800;color:#fff;margin-bottom:.4rem;}
+.cal-hero h1 span{color:var(--purl);}
+.card-g{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:1.25rem;}
+.imp-high{border-left:3px solid var(--red);}
+.imp-med{border-left:3px solid var(--yel);}
+.imp-low{border-left:3px solid rgba(148,163,184,.3);}
+.badge-imp{font-size:.65rem;font-weight:700;padding:.2rem .55rem;border-radius:20px;text-transform:uppercase;letter-spacing:.05em;}
+.b-high{background:rgba(239,68,68,.15);color:var(--red);}
+.b-med{background:rgba(245,158,11,.15);color:var(--yel);}
+.b-low{background:rgba(148,163,184,.12);color:var(--muted);}
+.evt-row{padding:.9rem 1.1rem .9rem 1.3rem;border-radius:10px;margin-bottom:.5rem;cursor:pointer;transition:background .15s;}
+.evt-row:hover{background:rgba(139,92,246,.07);}
+.evt-date{font-size:.72rem;color:var(--muted);white-space:nowrap;}
+.evt-name{font-weight:600;font-size:.9rem;color:var(--txt);}
+.evt-desc{font-size:.78rem;color:var(--muted);margin-top:.15rem;}
+.evt-country{font-size:.72rem;color:var(--purl);font-weight:500;}
+.countdown{font-size:.72rem;color:var(--green);font-weight:600;white-space:nowrap;}
+.filter-btn{background:transparent;border:1px solid var(--border);color:var(--muted);padding:.35rem .9rem;border-radius:7px;font-size:.78rem;cursor:pointer;transition:all .15s;}
+.filter-btn.act{background:var(--purdim);border-color:var(--pur);color:var(--purl);}
+select.fsel{background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--txt);border-radius:8px;padding:.4rem .8rem;font-size:.82rem;cursor:pointer;}
+select.fsel:focus{outline:none;border-color:var(--pur);}
+select.fsel option{background:#1a1a35;}
+.month-header{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--purl);padding:.5rem 1.1rem;margin-top:1rem;border-bottom:1px solid var(--border);}
+#no-events{text-align:center;padding:3rem 1rem;color:var(--muted);}
+</style>
+{% endblock %}
+
+{% block main %}
+<section class='cal-hero'>
+  <div class='container'>
+    <h1>Economic <span>Calendar</span></h1>
+    <p style='color:#94a3b8;font-size:1rem;max-width:520px;margin:.4rem auto 0;'>Key data releases, central bank decisions and market-moving events &mdash; 2025&ndash;2026.</p>
+  </div>
+</section>
+
+<div class='container py-4'>
+  <div class='row g-3 mb-4'>
+    <div class='col-lg-8'>
+      <div class='card-g'>
+        <div class='d-flex flex-wrap gap-2 align-items-center mb-3'>
+          <div class='d-flex gap-1'>
+            <button class='filter-btn act' onclick="setShow('all',this)">All</button>
+            <button class='filter-btn' onclick="setShow('upcoming',this)">Upcoming</button>
+            <button class='filter-btn' onclick="setShow('past',this)">Past</button>
+          </div>
+          <select class='fsel' id='f-country' onchange='applyFilters()'><option value=''>All Countries</option>{% for c in countries %}<option value='{{ c }}'>{{ c }}</option>{% endfor %}</select>
+          <select class='fsel' id='f-type' onchange='applyFilters()'><option value=''>All Types</option>{% for t in event_types %}<option value='{{ t }}'>{{ t }}</option>{% endfor %}</select>
+          <select class='fsel' id='f-imp' onchange='applyFilters()'><option value=''>Any Importance</option><option value='high'>High</option><option value='medium'>Medium</option><option value='low'>Low</option></select>
+          <button class='filter-btn' onclick='resetFilters()' style='margin-left:auto;'>&#x21BA; Reset</button>
+        </div>
+        <div id='events-container'></div>
+        <div id='no-events' style='display:none;'>No events match your filters.</div>
+      </div>
+    </div>
+    <div class='col-lg-4'>
+      <div class='card-g mb-3'>
+        <div style='font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--purl);margin-bottom:.9rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);'>Upcoming High-Impact</div>
+        <div id='upcoming-hi'></div>
+      </div>
+      <div class='card-g'>
+        <div style='font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--purl);margin-bottom:.9rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);'>Event Types</div>
+        <div id='type-counts'></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+var EVENTS = {{ events_json | safe }};
+var showMode = 'all';
+
+function daysUntil(dateStr){
+  var now = new Date(); now.setHours(0,0,0,0);
+  var d = new Date(dateStr + 'T00:00:00');
+  return Math.round((d-now)/86400000);
+}
+
+function fmtDate(dateStr){
+  var d = new Date(dateStr + 'T00:00:00');
+  return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+}
+
+function countdownText(dateStr){
+  var n = daysUntil(dateStr);
+  if(n < 0) return '<span style="color:#64748b;">'+Math.abs(n)+'d ago</span>';
+  if(n === 0) return '<span style="color:#10b981;font-weight:700;">Today</span>';
+  if(n === 1) return '<span style="color:#10b981;">Tomorrow</span>';
+  if(n <= 7) return '<span style="color:#10b981;">In '+n+' days</span>';
+  return '<span style="color:#94a3b8;">In '+n+' days</span>';
+}
+
+function impClass(imp){return imp==='high'?'imp-high':imp==='medium'?'imp-med':'imp-low';}
+function badgeClass(imp){return imp==='high'?'b-high':imp==='medium'?'b-med':'b-low';}
+
+function setShow(mode, btn){
+  showMode = mode;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('act'));
+  btn.classList.add('act');
+  applyFilters();
+}
+
+function resetFilters(){
+  document.getElementById('f-country').value='';
+  document.getElementById('f-type').value='';
+  document.getElementById('f-imp').value='';
+  showMode='all';
+  document.querySelectorAll('.filter-btn').forEach((b,i)=>{b.classList.toggle('act',i===0);});
+  applyFilters();
+}
+
+function applyFilters(){
+  var country = document.getElementById('f-country').value;
+  var type = document.getElementById('f-type').value;
+  var imp = document.getElementById('f-imp').value;
+  var today = new Date(); today.setHours(0,0,0,0);
+
+  var filtered = EVENTS.filter(ev=>{
+    var d = new Date(ev.date+'T00:00:00');
+    if(showMode==='upcoming' && d < today) return false;
+    if(showMode==='past' && d >= today) return false;
+    if(country && ev.country !== country) return false;
+    if(type && ev.type !== type) return false;
+    if(imp && ev.importance !== imp) return false;
+    return true;
+  });
+
+  filtered.sort((a,b)=>a.date.localeCompare(b.date));
+
+  var container = document.getElementById('events-container');
+  container.innerHTML='';
+  document.getElementById('no-events').style.display = filtered.length===0?'block':'none';
+
+  var lastMonth='';
+  filtered.forEach(ev=>{
+    var month = ev.date.slice(0,7);
+    if(month !== lastMonth){
+      lastMonth=month;
+      var mDate = new Date(month+'-01T00:00:00');
+      var mLabel = mDate.toLocaleDateString('en-US',{month:'long',year:'numeric'});
+      container.innerHTML += '<div class="month-header">'+mLabel+'</div>';
+    }
+    var link = ev.link ? '<a href="'+ev.link+'" target="_blank" style="color:var(--pur);font-size:.72rem;margin-left:.5rem;" onclick="event.stopPropagation()"><i class=\"fa-solid fa-arrow-up-right-from-square\" style=\"font-size:.65rem\"></i></a>' : '';
+    container.innerHTML += '<div class="evt-row '+impClass(ev.importance)+'">' +
+      '<div class="d-flex align-items-start justify-content-between gap-2">' +
+      '<div style="min-width:0;">' +
+      '<div class="d-flex align-items-center gap-2 mb-1">' +
+      '<span class="badge-imp '+badgeClass(ev.importance)+'">'+ev.importance+'</span>' +
+      '<span class="evt-country">'+ev.country_code+'</span>' +
+      '<span style="font-size:.7rem;color:#475569;">'+ev.type+'</span>' +
+      link +
+      '</div>' +
+      '<div class="evt-name">'+ev.event+'</div>' +
+      '<div class="evt-desc">'+ev.description+'</div>' +
+      '</div>' +
+      '<div style="text-align:right;min-width:90px;">' +
+      '<div class="evt-date">'+fmtDate(ev.date)+'</div>' +
+      '<div class="countdown mt-1">'+countdownText(ev.date)+'</div>' +
+      '</div>' +
+      '</div></div>';
+  });
+}
+
+function buildSidebar(){
+  var today = new Date(); today.setHours(0,0,0,0);
+  var upcoming = EVENTS.filter(ev=>ev.importance==='high' && new Date(ev.date+'T00:00:00')>=today);
+  upcoming.sort((a,b)=>a.date.localeCompare(b.date));
+  var hi = document.getElementById('upcoming-hi');
+  hi.innerHTML='';
+  upcoming.slice(0,6).forEach(ev=>{
+    hi.innerHTML += '<div style="padding:.6rem 0;border-bottom:1px solid var(--border);">' +
+      '<div style="font-size:.78rem;font-weight:600;color:var(--txt);">'+ev.event+'</div>' +
+      '<div class="d-flex justify-content-between mt-1">' +
+      '<span style="font-size:.68rem;color:var(--muted);">'+ev.country_code+' &bull; '+fmtDate(ev.date)+'</span>' +
+      '<span style="font-size:.68rem;">'+countdownText(ev.date)+'</span>' +
+      '</div></div>';
+  });
+
+  var typeCounts={};
+  EVENTS.forEach(ev=>{typeCounts[ev.type]=(typeCounts[ev.type]||0)+1;});
+  var tc = document.getElementById('type-counts');
+  tc.innerHTML='';
+  Object.entries(typeCounts).sort((a,b)=>b[1]-a[1]).forEach(([t,n])=>{
+    tc.innerHTML += '<div class="d-flex justify-content-between align-items-center" style="padding:.4rem 0;border-bottom:1px solid rgba(255,255,255,.04);">' +
+      '<span style="font-size:.8rem;color:var(--txt);">'+t+'</span>' +
+      '<span style="font-size:.75rem;color:var(--purl);font-weight:600;">'+n+'</span></div>';
+  });
+}
+
+applyFilters();
+buildSidebar();
+</script>
+{% endblock %}

@@ -1,0 +1,374 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    {{ meta_title|default("Country Comparison") }}
+{% endblock %}
+
+{% block meta_description %}
+    {% if meta_description %}
+        <meta name="description" content="{{ meta_description }}">
+    {% endif %}
+{% endblock %}
+
+{% block styles %}
+<style>
+/* ── Hero ─────────────────────────────────────────────── */
+.cmp-hero {
+    background: linear-gradient(135deg,rgba(139,92,246,.12) 0%,rgba(34,211,238,.08) 100%);
+    border: 1px solid var(--es-border);
+    border-radius: 16px;
+    padding: 1.75rem 2rem;
+    margin-bottom: 1.75rem;
+}
+.cmp-country-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 50px;
+    padding: .45rem 1.1rem;
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--es-txt);
+    letter-spacing: .01em;
+}
+.cmp-vs {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--es-muted);
+    opacity: .6;
+}
+
+/* ── Layout controls ──────────────────────────────────── */
+.layout-controls {
+    display: flex;
+    gap: .6rem;
+    justify-content: flex-end;
+    margin-bottom: 1.25rem;
+}
+.btn-layout {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 8px;
+    padding: .45rem .9rem;
+    font-size: .82rem;
+    font-weight: 500;
+    color: var(--es-muted);
+    cursor: pointer;
+    transition: all .18s;
+}
+.btn-layout:hover { border-color: var(--es-pur); color: var(--es-pur); }
+.btn-layout.active {
+    border-color: var(--es-pur);
+    color: var(--es-pur);
+    background: rgba(139,92,246,.1);
+}
+
+/* ── Chart cards ──────────────────────────────────────── */
+.cmp-card {
+    background: var(--es-card);
+    border: 1px solid var(--es-border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 1.1rem;
+    transition: border-color .2s;
+}
+.cmp-card:hover { border-color: rgba(139,92,246,.35); }
+.cmp-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem 1.1rem;
+    border-bottom: 1px solid var(--es-border);
+}
+.cmp-card-title {
+    font-size: .9rem;
+    font-weight: 600;
+    color: var(--es-txt);
+    margin: 0;
+}
+.cmp-card-unit {
+    font-size: .78rem;
+    font-weight: 400;
+    color: var(--es-muted);
+    margin-left: .4rem;
+}
+.cmp-card-body { padding: .25rem .5rem .5rem; }
+
+/* ── Drag handle ──────────────────────────────────────── */
+.drag-handle {
+    cursor: grab;
+    opacity: .35;
+    transition: opacity .2s;
+    flex-shrink: 0;
+    padding: 4px;
+}
+.drag-handle:hover { opacity: .8; }
+
+/* ── No-data ──────────────────────────────────────────── */
+.no-data-placeholder {
+    padding: 2.5rem;
+    text-align: center;
+    color: var(--es-muted);
+    font-size: .88rem;
+}
+
+/* ── Grid layout ──────────────────────────────────────── */
+#graphGrid { display: flex; flex-direction: column; }
+#graphGrid.grid-mode {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 1.1rem;
+}
+#graphGrid.grid-mode .graph-resizable {
+    flex: 1 1 calc(50% - .55rem);
+    min-width: 300px;
+}
+#graphGrid.grid-mode .cmp-card { margin-bottom: 0; }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="container-fluid py-4 px-3 px-md-4">
+
+    <!-- ── Hero ─────────────────────────────────────────── -->
+    <div class="cmp-hero">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+            <div>
+                <h1 class="h4 fw-bold mb-1" style="color:var(--es-txt)">Country Comparison</h1>
+                <p class="mb-0" style="color:var(--es-muted);font-size:.85rem;">
+                    {{ indicators|length }} indicator{{ 's' if indicators|length != 1 else '' }} &middot; Historical data &amp; IMF forecasts
+                </p>
+            </div>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                {% for country in countries %}
+                    {% if not loop.first %}<span class="cmp-vs">vs</span>{% endif %}
+                    <span class="cmp-country-chip">{{ country }}</span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Layout controls ──────────────────────────────── -->
+    <div class="layout-controls">
+        <button id="btn-col" class="btn-layout active" onclick="setLayout('column')">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="0" y="0" width="16" height="3" rx="1.5"/>
+                <rect x="0" y="6.5" width="16" height="3" rx="1.5"/>
+                <rect x="0" y="13" width="16" height="3" rx="1.5"/>
+            </svg>
+            Column
+        </button>
+        <button id="btn-grid" class="btn-layout" onclick="setLayout('grid')">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+                <rect x="0" y="0" width="7" height="7" rx="1.5"/>
+                <rect x="9" y="0" width="7" height="7" rx="1.5"/>
+                <rect x="0" y="9" width="7" height="7" rx="1.5"/>
+                <rect x="9" y="9" width="7" height="7" rx="1.5"/>
+            </svg>
+            2-Column
+        </button>
+    </div>
+
+    <!-- ── Charts ───────────────────────────────────────── -->
+    <div id="graphGrid">
+        {% for indicator in indicators %}
+        <div id="resizable_{{ indicator }}" class="graph-resizable"
+             ondragover="allowDrop(event)" ondrop="drop(event)">
+            <div class="cmp-card">
+                <div class="cmp-card-header">
+                    <h6 class="cmp-card-title">
+                        {{ indicator.replace('_',' ').title() }}
+                        <span class="cmp-card-unit" id="unit_lbl_{{ indicator }}"></span>
+                    </h6>
+                    <div class="drag-handle"
+                         draggable="true"
+                         ondragstart="dragStart(event,'resizable_{{ indicator }}')">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="color:var(--es-muted)">
+                            <circle cx="5" cy="4" r="1.2"/><circle cx="11" cy="4" r="1.2"/>
+                            <circle cx="5" cy="8" r="1.2"/><circle cx="11" cy="8" r="1.2"/>
+                            <circle cx="5" cy="12" r="1.2"/><circle cx="11" cy="12" r="1.2"/>
+                        </svg>
+                    </div>
+                </div>
+                <div class="cmp-card-body">
+                    <div id="graph_{{ indicator }}" style="min-height:300px;"></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const countries  = {{ countries | tojson }};
+    const dataSeries = {{ data_series | tojson }};
+    const years      = {{ years | list }};
+    const units      = {{ units | tojson }};
+
+    // Populate unit labels
+    Object.entries(units).forEach(([ind, unit]) => {
+        const el = document.getElementById('unit_lbl_' + ind);
+        if (el && unit) el.textContent = '(' + unit + ')';
+    });
+
+    // EconScope palette  ─ historical colours
+    const historicalColors = [
+        '#8b5cf6','#22d3ee','#f59e0b','#10b981',
+        '#ef4444','#3b82f6','#f97316','#ec4899','#a3e635','#6366f1'
+    ];
+    // Slightly darker / muted variants for forecast dashes
+    const forecastColors = [
+        '#6d28d9','#0e7490','#b45309','#065f46',
+        '#991b1b','#1d4ed8','#c2410c','#9d174d','#4d7c0f','#3730a3'
+    ];
+
+    {% for indicator in indicators %}
+    (function () {
+        const ind       = '{{ indicator }}';
+        const container = document.getElementById('graph_' + ind);
+        const series    = [];
+        const colors    = [];
+        let   hasData   = false;
+
+        countries.forEach((name, idx) => {
+            const raw = dataSeries[name] ? dataSeries[name][ind] : [];
+            if (raw && raw.length) hasData = true;
+
+            const hist = [], fcast = [];
+            (raw || []).forEach(pt => {
+                const dp = { x: pt.year, y: pt.value };
+                if (pt.type === 'historical') hist.push(dp);
+                else if (pt.type === 'forecast') fcast.push(dp);
+            });
+
+            if (!hist.length && !fcast.length) return;
+
+            if (hist.length && fcast.length) {
+                hist.sort((a,b) => a.x - b.x);
+                fcast.sort((a,b) => a.x - b.x);
+                const last = hist[hist.length - 1];
+                if (fcast[0].x !== last.x) fcast.unshift(last);
+            }
+
+            series.push({ name: name, data: hist, type: 'line' });
+            colors.push(historicalColors[idx % historicalColors.length]);
+
+            if (fcast.length) {
+                series.push({ name: name + ' (Forecast)', data: fcast, type: 'line' });
+                colors.push(forecastColors[idx % forecastColors.length]);
+            }
+        });
+
+        if (!hasData) {
+            container.innerHTML = `
+              <div class="no-data-placeholder">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.35;margin-bottom:.75rem">
+                  <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                <p style="margin:0">No data available for this indicator</p>
+              </div>`;
+            return;
+        }
+
+        const dashArray = series.map(s => s.name.includes('(Forecast)') ? 7 : 0);
+
+        new ApexCharts(container, {
+            series,
+            chart: {
+                height: 310,
+                type: 'line',
+                background: 'transparent',
+                foreColor: '#9ca3af',
+                zoom: { enabled: true },
+                toolbar: {
+                    show: true,
+                    tools: { download: true, selection: false, zoom: true,
+                             zoomin: true, zoomout: true, pan: false, reset: true }
+                },
+                animations: { enabled: false }
+            },
+            theme: { mode: 'dark' },
+            colors,
+            dataLabels: { enabled: false },
+            stroke: { curve: 'smooth', width: 2.5, dashArray },
+            grid: { borderColor: 'rgba(255,255,255,0.06)', strokeDashArray: 4 },
+            xaxis: {
+                type: 'numeric',
+                labels: {
+                    formatter: v => Math.round(v),
+                    style: { colors: '#6b7280', fontSize: '11px' }
+                },
+                axisBorder: { color: 'rgba(255,255,255,0.08)' },
+                axisTicks: { color: 'rgba(255,255,255,0.08)' }
+            },
+            yaxis: {
+                labels: {
+                    style: { colors: '#6b7280', fontSize: '11px' },
+                    formatter: v => {
+                        if (v == null) return 'N/A';
+                        if (Math.abs(v) >= 1e12) return (v/1e12).toFixed(1)+'T';
+                        if (Math.abs(v) >= 1e9)  return (v/1e9).toFixed(1)+'B';
+                        if (Math.abs(v) >= 1e6)  return (v/1e6).toFixed(1)+'M';
+                        return v.toLocaleString(undefined,{maximumFractionDigits:2});
+                    }
+                }
+            },
+            legend: {
+                position: 'top',
+                horizontalAlign: 'left',
+                fontSize: '12px',
+                fontFamily: 'Inter, sans-serif',
+                markers: { width: 10, height: 10, radius: 3 },
+                itemMargin: { horizontal: 10 }
+            },
+            tooltip: {
+                theme: 'dark',
+                x: { formatter: v => 'Year ' + Math.round(v) }
+            }
+        }).render();
+    })();
+    {% endfor %}
+
+    /* ── Drag & drop ── */
+    function dragStart(e, id) {
+        e.dataTransfer.setData('text/plain', id);
+        e.dataTransfer.effectAllowed = 'move';
+    }
+    function allowDrop(e) { e.preventDefault(); }
+    function drop(e) {
+        e.preventDefault();
+        const id  = e.dataTransfer.getData('text/plain');
+        const src = document.getElementById(id);
+        const tgt = e.currentTarget;
+        if (src && tgt && src !== tgt) tgt.parentNode.insertBefore(src, tgt);
+    }
+    window.dragStart = dragStart;
+    window.allowDrop = allowDrop;
+    window.drop      = drop;
+
+    /* ── Layout toggle ── */
+    let currentLayout = 'column';
+    window.setLayout = function(mode) {
+        currentLayout = mode;
+        const grid  = document.getElementById('graphGrid');
+        const btnC  = document.getElementById('btn-col');
+        const btnG  = document.getElementById('btn-grid');
+        btnC.classList.toggle('active', mode === 'column');
+        btnG.classList.toggle('active', mode === 'grid');
+        if (mode === 'grid') {
+            grid.classList.add('grid-mode');
+        } else {
+            grid.classList.remove('grid-mode');
+        }
+    };
+});
+</script>
+{% endblock %}

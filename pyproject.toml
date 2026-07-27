@@ -1,0 +1,31 @@
+[project]
+name = "econscope"
+version = "1.0.0"
+description = "Explore, compare and forecast macroeconomic data for nearly every country"
+requires-python = ">=3.10"
+license = { file = "LICENSE" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+exclude = ["econscope/migrations", ".venv", "venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = [
+    "E501",   # long lines are pervasive in this codebase; not worth the churn yet
+    "B008",   # Flask patterns rely on calls in argument defaults
+    "B904",   # raise-from is a good idea but a large sweep; tracked separately
+    "E712",   # SQLAlchemy filters REQUIRE `col == True`; `if col` would not build SQL
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["E402"]
+# app.py configures the Flask app between imports (dotenv must load before the
+# modules that read the environment). Splitting it into blueprints is the fix;
+# until then the ordering is deliberate.
+"econscope/app.py" = ["E402"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
