@@ -44,6 +44,8 @@ from typing import Any
 
 import requests
 
+from econscope import storage
+
 WORLD_BANK_API = "https://api.worldbank.org/v2"
 USER_AGENT = "EconScope"
 
@@ -65,8 +67,7 @@ PLAUSIBLE_MAX = 200.0
 
 CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
 
-_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "rankings_cache")
-_CACHE_PATH = os.path.join(_CACHE_DIR, "price_levels.json")
+_CACHE_PATH = os.path.join(storage.subdir("rankings"), "price_levels.json")
 
 # In-process memo so repeated requests in one worker don't re-read the file.
 _memo: dict[str, Any] | None = None
@@ -245,7 +246,6 @@ def _read_cache() -> dict[str, Any] | None:
 
 def _write_cache(data: dict[str, Any]) -> None:
     try:
-        os.makedirs(_CACHE_DIR, exist_ok=True)
         tmp = _CACHE_PATH + ".tmp"
         with open(tmp, "w", encoding="utf-8") as handle:
             json.dump(data, handle)

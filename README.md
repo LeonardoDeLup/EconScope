@@ -100,12 +100,40 @@ All settings come from environment variables. `.env.example` documents each one.
 | `NEWSAPI_KEY` | No | Country news headlines. |
 | `COINGECKO_KEY` | No | Crypto prices. |
 | `BASE_URL` | No | Absolute base URL for sitemap entries. Defaults to the upstream site. |
+| `DATA_CACHE_DIR` | No | Where cached World Bank data is written. Defaults to `/data/cache` when a volume is mounted. |
+| `WARM_ON_START`, `WARM_ON_SCHEDULE`, `WARM_INTERVAL_HOURS` | No | Control cache pre-warming. See Caching below. |
+| `WARM_WORKERS`, `WARM_BATCH_PAUSE` | No | How hard the warmer hits the World Bank API. |
 
 ### Security notes for self-hosting
 
 - `SECRET_KEY` is **required in production**. The app refuses to start without it rather than generating a throwaway key, which would log every user out on each restart and break multi-worker deployments.
 - The admin login path is **disabled unless `ADMIN_USERNAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` are all set**. There are no default admin credentials.
 - Never bake a `.env` into the container image. Pass configuration at runtime.
+
+---
+
+## Caching
+
+World Bank data is slow to fetch, so it is cached aggressively.
+
+**The cache must live on persistent storage.** It defaults to `/data/cache`
+when a volume is mounted there, and falls back to a local directory otherwise.
+On Fly.io with `min_machines_running = 0` the machine stops whenever the site
+is idle, and anything not on the volume is lost — which previously meant almost
+every visitor paid a cold fetch.
+
+A background warmer pre-fetches the expensive data shortly after boot and then
+every `WARM_INTERVAL_HOURS`, in this order:
+
+1. **Ranking tables** — the shared bottleneck. Ranking one country requires
+   fetching every country for that indicator, so one warm table speeds up every
+   country page using it.
+2. **The chartbook** — 25 charts, 387 country-series.
+3. **Headline indicators for the most-requested countries.**
+
+It is deliberately unhurried (a small thread pool, a pause between batches) and
+gives up quietly if the World Bank is unavailable. Set `WARM_ON_START=0` to
+disable it entirely — useful in development.
 
 ---
 

@@ -28,6 +28,13 @@ os.environ["FLASK_ENV"] = "development"
 os.environ["SKIP_INDICATOR_TEST"] = "1"
 os.environ["FLASK_DEBUG"] = "1"
 
+# The warmer makes real World Bank calls; keep it out of the suite.
+os.environ["WARM_ON_START"] = "0"
+os.environ["WARM_ON_SCHEDULE"] = "0"
+
+# Cache to a throwaway directory, never the developer's or the volume's.
+os.environ["DATA_CACHE_DIR"] = os.path.join(tempfile.mkdtemp(prefix="econscope-cache-"), "cache")
+
 # Empty, not absent: absent would let .env supply a real value.
 for _var in ("ADMIN_USERNAME", "ADMIN_EMAIL", "ADMIN_PASSWORD", "CONTACT_EMAIL"):
     os.environ[_var] = ""

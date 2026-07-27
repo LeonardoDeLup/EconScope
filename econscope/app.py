@@ -4,6 +4,7 @@ import logging
 import os
 import re
 import signal
+import sys
 import threading
 from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -41,7 +42,7 @@ from .utils import get_coingecko_history, get_coingecko_price, get_trending_coin
 
 load_dotenv()
 
-from econscope import price_levels
+from econscope import price_levels, storage
 from econscope.forms import LoginForm, RegistrationForm
 from econscope.models import (
     ActivityLog,
@@ -300,10 +301,15 @@ def strip_html_comments(response):
         data = ''.join(result)
         response.set_data(data)
     return response
+# FileSystemCache, not SimpleCache: an in-memory cache is wiped every time the
+# machine stops, and with min_machines_running = 0 it stops whenever the site is
+# idle. That made almost every visitor pay a cold World Bank fetch. Writing to
+# the /data volume means the cache survives sleep.
 cache_config = {
-    'CACHE_TYPE': 'SimpleCache',
+    'CACHE_TYPE': 'FileSystemCache',
+    'CACHE_DIR': storage.subdir('flask-cache'),
     'CACHE_DEFAULT_TIMEOUT': 3600,
-    'CACHE_THRESHOLD': 2000,
+    'CACHE_THRESHOLD': 5000,
 }
 app.config.from_mapping(cache_config)
 cache = Cache(app)
@@ -799,9 +805,7 @@ def get_imf_forecast_data(indicator, country_iso3):
     except Exception:
         return {}
 
-RANKINGS_CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rankings_cache')
-
-os.makedirs(RANKINGS_CACHE_DIR, exist_ok=True)
+RANKINGS_CACHE_DIR = storage.subdir('rankings')
 
 def get_cached_rankings(indicator, year):
     """Get rankings from cache if available and not expired."""
@@ -836,8 +840,13 @@ def get_global_data(indicator, year):
         return cached_rankings
 
     try:
-        url = f"https://api.worldbank.org/v2/country/all/indicator/{codes[indicator]}?format=json&date={year}"
-        wb_response = requests.get(url, headers={"User-Agent": "EconScope"}, timeout=10)
+        # per_page=500 fetches all ~265 countries in one request. Without it the
+        # World Bank pages at 50, so this took six sequential round trips -- and
+        # get_data() calls this to rank a single country, so every country page
+        # paid for it.
+        url = (f"https://api.worldbank.org/v2/country/all/indicator/{codes[indicator]}"
+               f"?format=json&date={year}&per_page=500")
+        wb_response = requests.get(url, headers={"User-Agent": "EconScope"}, timeout=15)
 
         if wb_response.status_code == 200:
             response = wb_response.json()
@@ -846,8 +855,9 @@ def get_global_data(indicator, year):
             all_data = response[1] if isinstance(response, list) and len(response) > 1 else []
 
             for page in range(2, total_pages + 1):
-                url = f"https://api.worldbank.org/v2/country/all/indicator/{codes[indicator]}?format=json&date={year}&page={page}"
-                page_response = requests.get(url, headers={"User-Agent": "EconScope"})
+                url = (f"https://api.worldbank.org/v2/country/all/indicator/{codes[indicator]}"
+                       f"?format=json&date={year}&per_page=500&page={page}")
+                page_response = requests.get(url, headers={"User-Agent": "EconScope"}, timeout=15)
                 if page_response.status_code == 200:
                     page_data = page_response.json()
                     if isinstance(page_data, list) and len(page_data) > 1:
@@ -872,8 +882,10 @@ def get_global_data(indicator, year):
             save_rankings_to_cache(indicator, year, rankings)
             return rankings
 
+        logger.warning("rankings: %s %s returned HTTP %s", indicator, year, wb_response.status_code)
         return {}
     except Exception:
+        logger.exception("rankings: %s %s failed", indicator, year)
         return {}
 
 @cache.memoize(timeout=86400)
@@ -3936,9 +3948,8 @@ def api_market_snapshot():
     """Return latest prices for suggested stocks and cryptos for homepage columns."""
     import concurrent.futures
 
-    CACHE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cache')
+    CACHE_DIR = storage.subdir('market')
     SNAPSHOT_CACHE_FILE = os.path.join(CACHE_DIR, 'market_snapshot.json')
-    os.makedirs(CACHE_DIR, exist_ok=True)
 
     if os.path.exists(SNAPSHOT_CACHE_FILE):
         try:
@@ -5336,6 +5347,27 @@ def economic_calendar():
             ]}
         })
     )
+
+
+# Cache warming. Must come after CHARTBOOK_CHARTS and get_data are defined.
+# The cache lives on the /data volume, so a warm cache survives the machine
+# sleeping; this mostly pays off once rather than on every wake.
+from econscope import warmer  # noqa: E402
+
+warmer.start_background_warm(sys.modules[__name__])
+
+if scheduler is not None and os.environ.get('WARM_ON_SCHEDULE', '1') == '1':
+    try:
+        scheduler.add_job(
+            func=lambda: warmer.warm_all(sys.modules[__name__]),
+            trigger=IntervalTrigger(hours=int(os.environ.get('WARM_INTERVAL_HOURS', '12'))),
+            id='warm_cache',
+            name='Refresh cached World Bank data',
+            replace_existing=True,
+            max_instances=1,
+        )
+    except Exception:
+        logger.exception("could not schedule cache warming")
 
 
 if __name__ == "__main__":
